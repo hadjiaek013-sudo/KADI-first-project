@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Western Hangman: Dusty Gulch Showdown</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800&family=Rye&family=Special+Elite&display=swap">
+<style>
+:root{--paper:#F4E8D1;--ink:#1C1613;--blood:#7A1F1D;--wood:#2A150B;--brass:#B8913A;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#F0E2C4;--wood:#24120a}}
+:root[data-theme="dark"]{--paper:#F0E2C4;--wood:#24120a}
+*{box-sizing:border-box}
+html{font-size:clamp(15px,.25vw + 13px,21px);scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;font-family:'Special Elite','Courier New',monospace;color:var(--ink);line-height:1.4;overflow-x:hidden;
+background:radial-gradient(ellipse 70% 50% at 50% 20%,rgba(255,160,70,.28),transparent 70%),radial-gradient(ellipse at 50% 50%,transparent 40%,rgba(0,0,0,.7) 100%),repeating-linear-gradient(90deg,transparent 0 7rem,rgba(0,0,0,.6) 7rem 7.15rem),var(--wood);background-attachment:fixed}
+[hidden]{display:none!important}
+button,input{font:inherit;color:inherit}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:.18rem solid var(--blood);outline-offset:.15rem}
+.stage{max-width:76rem;margin:0 auto;padding:.7rem .6rem 1.6rem}
+.stage.shake{animation:shake .5s}
+@keyframes shake{20%,80%{transform:translate(4px,-2px)}30%,50%,70%{transform:translate(-8px,3px)}40%,60%{transform:translate(8px,-3px)}}
+.flash{position:fixed;inset:0;z-index:40;pointer-events:none;opacity:0;background:radial-gradient(ellipse,rgba(122,31,29,.1),rgba(170,20,15,.6))}
+.flash.go{animation:fl .55s}
+@keyframes fl{15%{opacity:1}100%{opacity:0}}
+.top{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center;justify-content:space-between;margin-bottom:.8rem}
+.logo{margin:0;font-family:Rye,serif;font-weight:400;font-size:clamp(1.5rem,5.4vw,2.6rem);color:var(--paper);text-shadow:0 .14rem 0 var(--blood),0 .35rem .7rem #000c}
+.hud,#score{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.plate{display:flex;align-items:center;gap:.5rem;min-height:44px;padding:.3rem .85rem;font-family:Rye,serif;font-size:.82rem;color:var(--wood);background:linear-gradient(#E8C677,var(--brass) 45%,#8C6620);border:.14rem solid var(--ink);border-radius:.3rem;box-shadow:inset 0 .1rem 0 #fff5c8a6,0 .2rem 0 #120a05}
+.plate b{font-weight:400;background:var(--wood);color:var(--paper);border-radius:.2rem;padding:0 .4rem}
+button.plate{cursor:pointer}
+.layout{display:grid;gap:1.1rem}
+@media(min-width:1000px){.layout{grid-template-columns:1.55fr 1fr;align-items:start}}
+.frame{padding:.65rem;border-radius:.45rem;background:linear-gradient(#5b3519,#2a150b);box-shadow:0 1.2rem 2.4rem #000a,inset 0 0 0 .12rem #120a05}
+.scene{position:relative;aspect-ratio:8/5;overflow:hidden;border-radius:.2rem;background:#f3b774}
+.scene::after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 2.4rem #46200580}
+.art{position:absolute;inset:0;width:100%;height:100%}
+.cl{animation:drift 45s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translateX(70px)}}
+.tw{animation:roll 24s linear infinite}.tw .s{animation:spin 1.6s linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes roll{from{transform:translateX(-60px)}to{transform:translateX(880px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hsign{transform-origin:380px 252px;animation:hang 4s ease-in-out infinite alternate}
+@keyframes hang{from{transform:rotate(-3.5deg)}to{transform:rotate(3.5deg)}}
+.part{opacity:0;visibility:hidden;transform-box:fill-box;transform-origin:50% 0}
+.part.on{opacity:1;visibility:visible;animation:pin .55s cubic-bezier(.3,1.5,.5,1) backwards}
+@keyframes pin{from{opacity:0;transform:translateY(-22px) scale(.55)}}
+#swingG{transform-origin:660px 85px}#swingG.swing{animation:sw 2.4s ease-in-out infinite}
+@keyframes sw{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+#bodyG{transition:transform .55s cubic-bezier(.6,0,.9,1.35)}
+.art.saved #bodyG{transform:translateY(32px)}.art.saved .rope{opacity:0}
+.cf{display:none}.cf-s{display:inline}.art.saved .cf-s,.art.dead .cf-s{display:none}.art.saved .cf-h,.art.dead .cf-d{display:inline}
+.shout{position:absolute;z-index:4;top:.6rem;left:50%;opacity:0;transform:translateX(-50%) rotate(-5deg);white-space:nowrap;pointer-events:none;font-family:Rye,serif;font-size:clamp(.95rem,4.6vw,1.7rem);color:var(--blood);border:.2rem double var(--blood);padding:.05rem .7rem;background:#f4e8d1f2}
+.shout.good{color:#2b6a2c;border-color:#2b6a2c}
+.shout.show{animation:st 1.4s forwards}
+@keyframes st{0%{opacity:0;transform:translateX(-50%) rotate(-5deg) scale(2.5)}14%,78%{opacity:1;transform:translateX(-50%) rotate(-5deg)}100%{opacity:0}}
+.crowd{position:absolute;left:0;right:0;bottom:-6%;z-index:2;display:flex;justify-content:space-around;align-items:flex-end;padding:0 1%;pointer-events:none}
+.crowd .p{flex:none;width:calc(10.5%*var(--k,1));transform-origin:50% 100%;animation:sway 2.8s ease-in-out infinite alternate}
+.crowd .p svg{display:block;width:100%;height:auto;overflow:visible}
+.crowd .p:nth-child(3n){animation-delay:-.9s}
+.f{display:none}
+.crowd.idle .f.n,.crowd.cheer .f.h,.crowd.wrong .p:nth-child(odd) .f.s,.crowd.wrong .p:nth-child(even) .f.a,.crowd.lose .f.a{display:inline}
+.aL{transform-origin:16px 64px;transition:transform .22s}.aR{transform-origin:44px 64px;transition:transform .22s}
+.crowd.cheer .aL{transform:rotate(155deg)}.crowd.cheer .aR{transform:rotate(-155deg)}
+.crowd.wrong .p:nth-child(odd) .aL{transform:rotate(38deg)}.crowd.wrong .p:nth-child(odd) .aR{transform:rotate(-38deg)}
+.crowd.wrong .p:nth-child(even) .aL,.crowd.lose .aL{transform:rotate(128deg)}.crowd.wrong .p:nth-child(even) .aR,.crowd.lose .aR{transform:rotate(-128deg)}
+.crowd.cheer .p{animation:jump .5s ease-in-out infinite}.crowd.cheer .p:nth-child(odd){animation-delay:-.25s}
+.crowd.wrong .p:nth-child(odd){animation:rec .45s}.crowd.wrong .p:nth-child(even),.crowd.lose .p{animation:rage .2s linear infinite}
+@keyframes sway{to{transform:translateX(.18rem) rotate(1.6deg)}}
+@keyframes jump{50%{transform:translateY(-16%) rotate(4deg)}}
+@keyframes rage{0%,100%{transform:translate(-.1rem,0) rotate(-4deg)}50%{transform:translate(.1rem,-.1rem) rotate(4deg)}}
+@keyframes rec{30%{transform:translateY(-9%) scale(1.07,.96)}}
+@media(max-width:620px){.crowd .p{width:calc(14%*var(--k,1))}.crowd .p:nth-child(3n){display:none}}
+.crowd.mini{position:static;justify-content:center;gap:.5rem;margin:0 0 .6rem}.crowd.mini .p{width:4.4rem;display:block!important}
+.panel{position:relative;padding:1.4rem 1.2rem 1.5rem;border-radius:.2rem;background:radial-gradient(ellipse at 15% 8%,#ffffff61,transparent 45%),radial-gradient(ellipse at 92% 96%,#6e3c0f52,transparent 40%),linear-gradient(var(--paper),#E8D3A8);box-shadow:0 1rem 2rem #0009,inset 0 0 3rem #78462d73}
+.panel::before{content:'';position:absolute;inset:.55rem;border:.1rem solid var(--ink);outline:.1rem solid var(--ink);outline-offset:.22rem;pointer-events:none;opacity:.8}
+.panel>*{position:relative}
+.decree{margin:0;text-align:center;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase}
+.wanted{margin:.1rem 0 0;text-align:center;font-family:Rye,serif;font-weight:400;font-size:clamp(2.4rem,9vw,3.8rem);line-height:1;letter-spacing:.07em;text-shadow:.04em .04em 0 #7a1f1d4d}
+.doa{display:flex;align-items:center;gap:.6rem;margin:.1rem 0 .8rem;font-family:Rye,serif;font-size:.8rem;letter-spacing:.28em;text-transform:uppercase;white-space:nowrap}
+.doa::before,.doa::after{content:'';flex:1;height:.24rem;border-top:.1rem solid var(--ink);border-bottom:.1rem solid var(--ink)}
+.role{margin:0;font-family:Rye,serif;font-weight:400;font-size:clamp(1.1rem,4.6vw,1.45rem);color:var(--blood)}
+.note{margin:.25rem 0;font-size:.92rem}
+.fld{margin-top:.85rem}
+label{display:block;font-family:Rye,serif;font-size:.9rem;letter-spacing:.07em;text-transform:uppercase}
+label small{display:block;font-family:'Special Elite',monospace;text-transform:none;letter-spacing:0;font-size:.78rem;opacity:.75}
+.row{display:flex;gap:.5rem}
+input{width:100%;min-height:48px;padding:.5rem .6rem;font-family:'Special Elite',monospace;font-size:max(16px,1.05rem);background:#ffffff57;border:0;border-bottom:.2rem solid var(--ink);outline:none}
+input:focus{background:#ffffffa6;border-bottom-color:var(--blood)}
+.btn{min-height:48px;padding:.55rem 1rem;font-family:Rye,serif;font-size:.95rem;text-transform:uppercase;cursor:pointer;background:transparent;border:.17rem solid var(--ink);border-radius:.25rem;box-shadow:.2rem .2rem 0 var(--ink)}
+.btn:active{transform:translate(.15rem,.15rem);box-shadow:.05rem .05rem 0 var(--ink)}
+.btn.primary{background:var(--blood);color:var(--paper)}
+.btn.mini{padding:.4rem .8rem;font-size:.78rem;min-width:4.6rem}
+.actions{display:grid;margin-top:1.1rem}
+.err{margin:.8rem 0 0;padding:.5rem .7rem;font-size:.9rem;background:var(--blood);color:var(--paper)}
+.ban{margin:0 0 .7rem;padding:.45rem .7rem;font-size:.88rem;text-align:center;background:var(--ink);color:var(--paper)}
+.clue{margin:0;padding:.6rem .85rem;background:#ffffff5c;border-left:.3rem solid var(--blood)}
+.clue b{display:block;font-family:Rye,serif;font-weight:400;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--blood)}
+.word{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center;margin:1.1rem 0 .8rem}
+.ch{position:relative;width:clamp(1.55rem,7.4vw,2.3rem);height:clamp(2.6rem,10vw,3.3rem);display:grid;place-items:center;font-family:Rye,serif;font-size:clamp(1.4rem,6vw,2rem);border-bottom:.28rem solid var(--ink)}
+.ch.miss{color:var(--blood)}
+.ch.in{animation:ti .5s cubic-bezier(.2,1.6,.4,1) backwards}
+@keyframes ti{0%{opacity:0;transform:translateY(-1.6rem) scale(1.8)}55%{opacity:1;transform:translateY(.25rem) scale(.92)}100%{transform:none}}
+.meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem 1rem;align-items:center;font-family:Rye,serif;font-size:.8rem;text-transform:uppercase}
+.bul{display:inline-flex;gap:.28rem;vertical-align:middle;margin-left:.5rem}
+.bul i{width:.6rem;height:1.5rem;border-radius:.3rem .3rem .05rem .05rem;background:linear-gradient(90deg,#7e5412,#e9bb55,#7e5412);transition:.45s}
+.bul i.used{opacity:.18;transform:translateY(.5rem) rotate(28deg)}
+.missed b{font-weight:400;color:var(--blood);letter-spacing:.2em}
+.kb{margin-top:1rem;display:flex;flex-direction:column;gap:.4rem}
+.kr{display:flex;gap:.26rem;justify-content:center}
+.k{flex:1 1 0;min-width:0;max-width:3.4rem;height:max(50px,3.1rem);padding:0;border:0;border-radius:.4rem;cursor:pointer;font-family:Montserrat,sans-serif;font-weight:800;font-size:clamp(.9rem,3.8vw,1.15rem);color:var(--paper);background:linear-gradient(#52301a,var(--wood));box-shadow:0 .22rem 0 #0c0502,inset 0 .1rem 0 #ffdcaa38}
+.k:active:not(:disabled){transform:translateY(.15rem);box-shadow:0 .06rem 0 #0c0502}
+.k:disabled{cursor:default;transform:translateY(.15rem);box-shadow:none}
+.k.ok{background:#8fbf6a;color:var(--ink)}.k.bad{background:var(--blood);color:#f2cbc2;opacity:.7;text-decoration:line-through}
+@media(max-width:480px){.kr{gap:.2rem}.panel{padding:1.2rem .9rem}}
+.modal{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:1rem;background:#0e0502d6;overflow:auto}
+#conf{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+#conf i{position:absolute;top:-24px;width:9px;height:15px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(112vh) rotate(720deg)}}
+.notice{position:relative;width:min(100%,28rem);text-align:center;padding:1.5rem 1.2rem 1.3rem;border:.2rem solid var(--ink);background:radial-gradient(ellipse at 20% 10%,#FAF0D8,var(--paper) 60%,#DEC590);box-shadow:0 1.2rem 3rem #000;animation:dr .55s cubic-bezier(.2,1.4,.4,1)}
+@keyframes dr{from{opacity:0;transform:translateY(-3rem) rotate(-5deg) scale(.8)}}
+.stampT{display:inline-block;margin:.2rem 0 .5rem;padding:.05em .4em;font-family:Rye,serif;font-weight:400;font-size:clamp(1.7rem,8vw,2.6rem);border:.2rem solid currentColor;border-radius:.25rem;transform:rotate(-4deg)}
+.notice.win .stampT{color:#2b6a2c}.notice.lose .stampT{color:var(--blood)}
+.notice .w{margin:.7rem 0;padding:.45rem;font-family:Rye,serif;font-size:clamp(1.4rem,7vw,2.1rem);letter-spacing:.18em;border-top:.2rem double var(--ink);border-bottom:.2rem double var(--ink);word-break:break-all}
+.notice .btn{width:100%}
+.actions{gap:.8rem}.linkbox{margin-top:1rem;padding:.9rem;border:.12rem dashed var(--ink);background:#ffffff4d}.linkbox .scan{text-align:center;font-family:Rye,serif;font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;margin:0 0 .5rem}.linkbox p{margin:.55rem 0 0;font-size:.82rem}#qr{display:block;margin:0 auto .7rem;width:min(100%,16rem);height:auto;image-rendering:pixelated;background:#fff;border:.3rem solid #fff;box-shadow:0 0 0 .12rem var(--ink)}.linkbox input{font-size:max(16px,.85rem)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+</style>
+</head>
+<body>
+<div class="flash" id="flash" aria-hidden="true"></div>
+<main class="stage" id="stage">
+ <div class="top">
+  <h1 class="logo">Western Hangman</h1>
+  <div class="hud"><div id="score"></div>
+   <button class="plate" id="snd" type="button" aria-pressed="false" aria-label="Mute sound">
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><g id="waves" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 9a4 4 0 010 6"/><path d="M18.5 6.5a8 8 0 010 11"/></g><path id="slash" d="M3 3l18 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="display:none"/></svg>
+    <span id="sndTxt">Sound on</span></button></div>
+ </div>
+ <div class="layout">
+  <section class="frame" aria-label="Wild West town square"><div class="scene" id="scene">
+   <svg id="art" class="art" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A Wild West town square with a saloon, barrels and a wooden gallows. A cowboy appears piece by piece with each missed letter.">
+    <defs>
+     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d9fcc"/><stop offset=".45" stop-color="#f4d79f"/><stop offset="1" stop-color="#f19250"/></linearGradient>
+     <radialGradient id="sunG"><stop offset="0" stop-color="#fff6c4"/><stop offset=".3" stop-color="#ffd877" stop-opacity=".85"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
+     <linearGradient id="woodV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bb8752"/><stop offset="1" stop-color="#7a4720"/></linearGradient>
+     <pattern id="plank" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#b0713f"/><path d="M0 0V16M8 0V16" stroke="#6e3f1d" stroke-width="1.6"/></pattern>
+     <pattern id="plankD" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#9a5f32"/><path d="M0 0V16M8 0V16" stroke="#5f361a" stroke-width="1.6"/></pattern>
+     <g id="barrel"><path d="M-17 0Q-23 -22 -17 -44L17 -44Q23 -22 17 0Z" fill="#8a5a2b" stroke="#2a150b" stroke-width="2"/><path d="M-20 -31Q0 -26 20 -31M-21 -13Q0 -8 21 -13" stroke="#3a2210" stroke-width="4" fill="none"/><ellipse cx="0" cy="-44" rx="17" ry="5" fill="#bb8d58" stroke="#2a150b" stroke-width="2"/></g>
+    </defs>
+    <rect width="800" height="335" fill="url(#sky)"/>
+    <circle cx="400" cy="150" r="140" fill="url(#sunG)"/><circle cx="400" cy="150" r="34" fill="#fff3b8"/>
+    <g class="cl" fill="#fff" opacity=".6"><ellipse cx="150" cy="62" rx="52" ry="12"/><ellipse cx="190" cy="52" rx="34" ry="11"/><ellipse cx="560" cy="40" rx="46" ry="10"/></g>
+    <path d="M0 335V262L40 262L58 232L120 232L138 262L190 262L230 214L262 200L300 214L336 262L420 262L452 236L520 236L548 262L610 262L650 208L690 190L728 208L760 262L800 262V335Z" fill="#d79b88"/>
+    <path d="M0 335V298L50 282L96 302L160 278L230 306L310 286L380 308L460 284L540 308L620 284L700 306L760 288L800 300V335Z" fill="#b7694e"/>
+    <rect y="326" width="800" height="174" fill="#ecc07c"/>
+    <path d="M0 392Q400 372 800 392V500H0Z" fill="#e3b46f"/>
+    <path d="M0 440Q400 420 800 440M0 470Q400 452 800 470" stroke="#bf8a48" stroke-width="3" fill="none" stroke-dasharray="14 10" opacity=".6"/>
+    <ellipse cx="205" cy="352" rx="190" ry="9" fill="#000" opacity=".2"/>
+    <path d="M58 226V104H136V80H274V104H352V226Z" fill="url(#plank)" stroke="#2a150b" stroke-width="2.5" stroke-linejoin="round"/>
+    <rect x="146" y="90" width="124" height="42" rx="3" fill="#f3d9a0" stroke="#2a150b" stroke-width="2.5"/>
+    <text x="208" y="120" text-anchor="middle" font-family="Rye,Georgia,serif" font-size="22" letter-spacing="2" fill="#7a1f1d">SALOON</text>
+    <g stroke="#2a150b" stroke-width="3"><rect x="82" y="140" width="46" height="62" fill="#ffd36a"/><rect x="282" y="140" width="46" height="62" fill="#ffd36a"/><path d="M105 140V202M82 171H128M305 140V202M282 171H328" fill="none"/></g>
+    <path d="M36 242L58 224H352L374 242Z" fill="#6b3d1c" stroke="#2a150b" stroke-width="2.5" stroke-linejoin="round"/>
+    <rect x="48" y="242" width="314" height="106" fill="url(#plankD)" stroke="#2a150b" stroke-width="2.5"/>
+    <g stroke="#2a150b" stroke-width="3"><rect x="68" y="268" width="64" height="44" fill="#ffd36a"/><rect x="290" y="268" width="64" height="44" fill="#ffd36a"/><rect x="176" y="266" width="68" height="82" fill="#ffcf63"/><rect x="180" y="284" width="31" height="40" fill="#8a5226"/><rect x="213" y="284" width="31" height="40" fill="#8a5226"/></g>
+    <g fill="#4a2a12" stroke="#2a150b" stroke-width="2"><rect x="44" y="242" width="11" height="106"/><rect x="355" y="242" width="11" height="106"/></g>
+    <rect x="36" y="346" width="338" height="10" fill="#7a4720" stroke="#2a150b" stroke-width="2"/>
+    <path d="M355 252H402" stroke="#2a150b" stroke-width="5" stroke-linecap="round"/>
+    <g class="hsign"><path d="M368 254V262M392 254V262" stroke="#2a150b" stroke-width="2"/><rect x="360" y="262" width="40" height="46" rx="3" fill="#f3d9a0" stroke="#2a150b" stroke-width="2.5"/><text x="380" y="290" text-anchor="middle" font-family="Rye,Georgia,serif" font-size="14" fill="#7a1f1d">BAR</text></g>
+    <use href="#barrel" transform="translate(402,362)"/><use href="#barrel" transform="translate(434,366) scale(.9)"/><use href="#barrel" transform="translate(20,360) scale(1.05)"/>
+    <g stroke-linecap="round" fill="none"><path d="M776 352V304M776 334H760V314M776 324H792V308" stroke="#2a5a2a" stroke-width="13"/><path d="M776 352V304M776 334H760V314M776 324H792V308" stroke="#58a553" stroke-width="8"/></g>
+    <g class="tw"><g transform="translate(0,376)"><g class="s"><circle r="13" fill="none" stroke="#7d5a2c" stroke-width="2.4" stroke-dasharray="6 3 2 3"/><circle r="8" fill="none" stroke="#9a7338" stroke-width="2" stroke-dasharray="4 3"/></g></g></g>
+    <!-- gallows -->
+    <ellipse cx="620" cy="446" rx="170" ry="10" fill="#000" opacity=".2"/>
+    <g stroke="#2a150b" stroke-width="2.5" stroke-linejoin="round">
+     <rect x="490" y="409" width="266" height="36" fill="#4a2a12"/>
+     <path d="M510 409V445M540 409V445M570 409V445M600 409V445M630 409V445M660 409V445M690 409V445M720 409V445" fill="none"/>
+     <rect x="464" y="405" width="26" height="40" fill="#9a6232"/><rect x="440" y="425" width="26" height="20" fill="#8a5226"/>
+     <rect x="486" y="385" width="270" height="24" fill="url(#woodV)"/>
+     <rect x="512" y="62" width="22" height="324" fill="url(#woodV)"/>
+     <path d="M532 130V158L600 82H572Z" fill="url(#woodV)"/>
+     <rect x="506" y="62" width="206" height="20" fill="url(#woodV)"/>
+    </g>
+    <g fill="#6b6b6b" stroke="#2a150b" stroke-width="1.5"><circle cx="523" cy="72" r="3.5"/><circle cx="523" cy="150" r="3.5"/><circle cx="700" cy="72" r="3.5"/><circle cx="660" cy="85" r="4.5"/></g>
+    <!-- cowboy -->
+    <g id="swingG">
+     <g class="part rope" data-p="0"><path d="M660 85V193" stroke="#2a150b" stroke-width="7" stroke-linecap="round"/><path d="M660 85V193" stroke="#c9a36b" stroke-width="4.5" stroke-linecap="round"/><ellipse cx="660" cy="201" rx="17" ry="8" fill="none" stroke="#2a150b" stroke-width="7"/><ellipse cx="660" cy="201" rx="17" ry="8" fill="none" stroke="#c9a36b" stroke-width="4"/></g>
+     <g id="bodyG">
+      <g class="part" data-p="1">
+       <circle cx="638.5" cy="176" r="5" fill="#f2c08d" stroke="#2a150b" stroke-width="2"/><circle cx="681.5" cy="176" r="5" fill="#f2c08d" stroke="#2a150b" stroke-width="2"/>
+       <circle cx="660" cy="172" r="22" fill="#f2c08d" stroke="#2a150b" stroke-width="2.5"/>
+       <g class="cf cf-s"><ellipse cx="651" cy="173" rx="5.6" ry="6.6" fill="#fff" stroke="#2a150b" stroke-width="2"/><ellipse cx="669" cy="173" rx="5.6" ry="6.6" fill="#fff" stroke="#2a150b" stroke-width="2"/><circle cx="651" cy="174.5" r="2.4" fill="#1c1613"/><circle cx="669" cy="174.5" r="2.4" fill="#1c1613"/><path d="M644 165Q651 160 658 164M662 164Q669 160 676 165" fill="none" stroke="#2a150b" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="660" cy="190" rx="4.5" ry="4" fill="#5a1410" stroke="#2a150b" stroke-width="1.5"/><path d="M693 168Q698 176 693 181Q688 176 693 168Z" fill="#7fd0f5" stroke="#2a7fa8"/></g>
+       <g class="cf cf-d"><circle cx="660" cy="172" r="22" fill="#9ccf9a" opacity=".35"/><path d="M646 168l10 10M656 168l-10 10M664 168l10 10M674 168l-10 10M650 187Q660 183 670 187" fill="none" stroke="#1c1613" stroke-width="2.6" stroke-linecap="round"/><path d="M655 186Q656 197 662 197Q667 197 666 186Z" fill="#e0536a" stroke="#2a150b" stroke-width="1.5"/></g>
+       <g class="cf cf-h"><circle cx="645" cy="183" r="4" fill="#e8745a" opacity=".5"/><circle cx="675" cy="183" r="4" fill="#e8745a" opacity=".5"/><path d="M645 175Q651 168 657 175M663 175Q669 168 675 175" fill="none" stroke="#1c1613" stroke-width="2.6" stroke-linecap="round"/><path d="M649 183Q660 200 671 183Z" fill="#7a1f1d" stroke="#2a150b" stroke-width="2" stroke-linejoin="round"/></g>
+       <path d="M646 182Q653 175 660 181Q667 175 674 182Q667 187 660 183Q653 187 646 182Z" fill="#4a2c14" stroke="#2a150b" stroke-width="1.2"/>
+       <ellipse cx="660" cy="154" rx="41" ry="8" fill="#a06a35" stroke="#2a150b" stroke-width="2.5"/>
+       <path d="M636 154Q632 116 660 116Q688 116 684 154Q660 163 636 154Z" fill="#8a5a2b" stroke="#2a150b" stroke-width="2.5" stroke-linejoin="round"/>
+       <path d="M635.3 144Q660 153 684.7 144L684.2 135Q660 144 635.8 135Z" fill="#b5301f" stroke="#2a150b" stroke-width="1.5"/>
+      </g>
+      <g class="part" data-p="2"><path d="M636 204Q660 197 684 204L688 262Q660 270 632 262Z" fill="#d8a42d" stroke="#2a150b" stroke-width="2.5" stroke-linejoin="round"/><path d="M644 199H676L660 225Z" fill="#b5301f" stroke="#2a150b" stroke-width="2"/><rect x="633" y="256" width="54" height="9" fill="#3a2210" stroke="#2a150b" stroke-width="2"/><rect x="654" y="255" width="12" height="11" fill="#e0b94a" stroke="#2a150b" stroke-width="1.5"/></g>
+      <g class="part" data-p="3"><path d="M640 210Q628 238 623 262" fill="none" stroke="#2a150b" stroke-width="15" stroke-linecap="round"/><path d="M640 210Q628 238 623 262" fill="none" stroke="#d8a42d" stroke-width="11" stroke-linecap="round"/><circle cx="622" cy="268" r="7" fill="#f2c08d" stroke="#2a150b" stroke-width="2"/></g>
+      <g class="part" data-p="4"><path d="M680 210Q692 238 697 262" fill="none" stroke="#2a150b" stroke-width="15" stroke-linecap="round"/><path d="M680 210Q692 238 697 262" fill="none" stroke="#d8a42d" stroke-width="11" stroke-linecap="round"/><circle cx="698" cy="268" r="7" fill="#f2c08d" stroke="#2a150b" stroke-width="2"/></g>
+      <g class="part" data-p="5"><path d="M648 262L645 338M672 262L675 338" stroke="#2a150b" stroke-width="20"/><path d="M648 262L645 338M672 262L675 338" stroke="#35508a" stroke-width="16"/><path d="M636 334H656L658 350L628 353Q628 341 636 334Z M684 334H664L662 350L692 353Q692 341 684 334Z" fill="#4a2a14" stroke="#2a150b" stroke-width="2.5" stroke-linejoin="round"/></g>
+     </g>
+     <g class="part rope" data-p="0"><path d="M643 199Q660 213 677 199" fill="none" stroke="#2a150b" stroke-width="7" stroke-linecap="round"/><path d="M643 199Q660 213 677 199" fill="none" stroke="#c9a36b" stroke-width="4" stroke-linecap="round"/></g>
+    </g>
+   </svg>
+   <div class="crowd idle" id="crowd" aria-hidden="true"></div>
+   <div class="shout" id="shout" aria-hidden="true"></div>
+  </div></section>
+
+  <section class="panel">
+   <header><p class="decree">By order of the Sheriff of Dusty Gulch</p><h2 class="wanted">WANTED</h2><p class="doa">Dead or alive</p></header>
+   <div id="setup">
+    <h3 class="role" id="setTitle"></h3><p class="note" id="setNote"></p>
+    <div class="fld"><label for="word">Secret word <small>English letters A to Z only</small></label>
+     <div class="row"><input id="word" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="20" placeholder="e.g. COWBOY"><button class="btn mini" id="eye" type="button" aria-pressed="false">Show</button></div></div>
+    <div class="fld"><label for="hint">Hint or definition <small>optional</small></label>
+     <input id="hint" type="text" autocomplete="off" maxlength="60" placeholder="e.g. a man who herds cattle on a horse"></div>
+    <p class="err" id="err" role="alert" hidden></p>
+    <div class="actions"><button class="btn primary" id="start" type="button">Start showdown</button><button class="btn" id="mk" type="button">Challenge link + QR code</button></div>
+    <div class="linkbox" id="linkBox" hidden>
+     <p class="scan">Player 2: scan with your phone camera</p>
+     <canvas id="qr" width="10" height="10" role="img" aria-label="QR code for the challenge link"></canvas>
+     <div class="row"><input id="lnk" readonly aria-label="Challenge link"><button class="btn mini" id="cp" type="button">Copy</button></div>
+     <div class="fld"><label for="base">Game address <small>the shared link of this artifact</small></label><input id="base" type="url" spellcheck="false" value="https://claude.ai/artifact/FxzHRUzKEXiLV84JVKYwUX"></div>
+     <p id="lmsg" aria-live="polite"></p>
+    </div>
+   </div>
+   <div id="game" hidden>
+    <p class="ban" id="ban" hidden>Challenge accepted. Crack the secret word to save the cowboy.</p>
+    <p class="clue" id="clue"></p>
+    <div class="word" id="wordBox" aria-live="polite"></div>
+    <div class="meta"><div>Bullets<span class="bul" id="bul"></span></div><div class="missed">Missed <b id="wl">-</b></div></div>
+    <div class="kb" id="kb" role="group" aria-label="Letter keyboard"></div>
+   </div>
+  </section>
+ </div>
+</main>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle" hidden>
+ <div id="conf"></div>
+ <div class="notice" id="notice">
+  <div class="crowd mini cheer" id="mfaces" aria-hidden="true"></div>
+  <h2 class="stampT" id="mTitle"></h2><p id="mMsg"></p><div class="w" id="mWord"></div>
+  <button class="btn primary" id="again" type="button">Next round · swap roles</button>
+ </div>
+</div>
+
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id),pick=a=>a[Math.random()*a.length|0],MAX=6;
+const S={setter:0,score:[0,0],word:'',guessed:new Set(),wrong:0,over:true};
+const SHOUT={good:['YEEHAW!','BULLSEYE!','GOOD SHOT!','RIGHT ON!'],bad:['OH NO!','WRONG!','TARNATION!','BOO!']};
+
+/* ---------- Audio (procedural Web Audio) ---------- */
+let AC=null,master=null,NB=null,muted=false;
+function ctx(){
+ if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;
+  try{AC=new C();}catch(e){return null;}
+  const cp=AC.createDynamicsCompressor();master=AC.createGain();master.gain.value=muted?0:.9;master.connect(cp);cp.connect(AC.destination);
+  NB=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}
+ if(AC.state==='suspended')AC.resume();return AC;
+}
+function nz(t0,d,o){if(muted)return;const a=ctx();if(!a)return;const t=a.currentTime+t0,s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();
+ s.buffer=NB;f.type='bandpass';f.frequency.setValueAtTime(o.f,t);if(o.f2)f.frequency.exponentialRampToValueAtTime(o.f2,t+d);f.Q.value=o.q||1;
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(o.v||.2,t+(o.a||.004));g.gain.exponentialRampToValueAtTime(.0001,t+d);
+ s.connect(f);f.connect(g);g.connect(master);s.start(t,Math.random()*.7,d+.05);}
+function tone(f,t0,d,type,v,f2,lp){if(muted)return;const a=ctx();if(!a)return;const t=a.currentTime+t0,o=a.createOscillator(),g=a.createGain();
+ o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v||.12,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+ if(lp){const fl=a.createBiquadFilter();fl.type='lowpass';fl.frequency.value=lp;o.connect(fl);fl.connect(g);}else o.connect(g);
+ g.connect(master);o.start(t);o.stop(t+d+.05);}
+function voice(t0,d,f0,f1,v,forms){if(muted)return;const a=ctx();if(!a)return;const t=a.currentTime+t0,o=a.createOscillator(),g=a.createGain();
+ o.type='sawtooth';o.frequency.setValueAtTime(f0,t);o.frequency.linearRampToValueAtTime(f1,t+d);
+ g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+d*.25);g.gain.linearRampToValueAtTime(.0001,t+d);
+ forms.forEach(fm=>{const b=a.createBiquadFilter(),fg=a.createGain();b.type='bandpass';b.frequency.value=fm[0];b.Q.value=fm[1];fg.gain.value=fm[2];o.connect(b);b.connect(fg);fg.connect(g);});
+ g.connect(master);o.start(t);o.stop(t+d+.05);}
+function voices(kind,t0,n,vol){for(let i=0;i<n;i++){const b=120+Math.random()*160,o=t0+Math.random()*.16;
+ if(kind==='cheer'){voice(o,.45+Math.random()*.3,b*1.4,b*2.1,vol,[[760+Math.random()*120,7,1],[1300,9,.6],[2900,10,.25]]);nz(o,.4,{f:3200,q:.6,v:vol*.18,a:.06});}
+ else{voice(o,.75+Math.random()*.3,b*1.35,b*.8,vol,[[560,6,1],[950,8,.5]]);nz(o,.7,{f:900,q:.8,v:vol*.12,a:.1});}}}
+function gasp(t0,v){nz(t0,.3,{f:650,f2:1700,q:1.3,v:v,a:.1});nz(t0+.05,.25,{f:900,f2:2100,q:1.1,v:v*.7,a:.09});}
+function applause(t0,dur,n,v){for(let i=0;i<n;i++)nz(t0+Math.pow(Math.random(),1.25)*dur,.03+Math.random()*.035,{f:1300+Math.random()*2600,q:.7,v:v*(.35+Math.random()*.65)});}
+function bell(f,t0,v){tone(f,t0,1,'sine',v);tone(f*2.01,t0,.55,'sine',v*.35);tone(f*3.02,t0,.3,'sine',v*.15);}
+function brass(f,t0,d,v,br,f2){if(muted)return;const a=ctx();if(!a)return;const t=a.currentTime+t0,g=a.createGain(),lp=a.createBiquadFilter();
+ lp.type='lowpass';lp.frequency.setValueAtTime(br*.25,t);lp.frequency.linearRampToValueAtTime(br,t+.07);lp.frequency.linearRampToValueAtTime(br*.6,t+d);
+ g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.03);g.gain.setValueAtTime(v*.85,t+d*.7);g.gain.linearRampToValueAtTime(.0001,t+d);
+ [-7,6].forEach(dt=>{const o=a.createOscillator();o.type='sawtooth';o.detune.value=dt;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.linearRampToValueAtTime(f2,t+d);o.connect(lp);o.start(t);o.stop(t+d+.05);});
+ lp.connect(g);g.connect(master);}
+const sfx={
+ click(){tone(1100,0,.04,'triangle',.06,700);},
+ good(){bell(1318.5,0,.14);bell(1760,.1,.14);applause(.12,.6,34,.22);voices('cheer',.15,3,.2);},
+ bad(){tone(150,0,.4,'sine',.5,42);tone(96,0,.3,'triangle',.3,40);tone(110,0,.26,'square',.1,98,520);tone(104,.17,.2,'square',.08,92,480);gasp(.07,.32);voices('groan',.3,3,.26);},
+ win(){[[392,0,.13],[523.25,.14,.13],[659.25,.28,.13],[783.99,.42,.34],[659.25,.8,.13],[783.99,.94,.13],[1046.5,1.08,.85]].forEach(n=>{brass(n[0],n[1],n[2],.07,2600);brass(n[0]*1.25,n[1],n[2],.035,2200);});
+  applause(.35,2.8,150,.3);voices('cheer',.5,5,.34);voices('cheer',1.2,5,.34);bell(2093,1.1,.07);},
+ lose(){tone(120,0,.5,'sine',.55,38);[[392,.05,.45,0],[369.99,.55,.45,0],[349.23,1.05,.45,0],[329.63,1.55,1.3,278]].forEach(n=>brass(n[0],n[1],n[2],.07,900,n[3]));
+  gasp(.02,.34);voices('groan',.25,5,.32);voices('groan',1.5,5,.34);}
+};
+['pointerdown','keydown','touchend'].forEach(ev=>addEventListener(ev,()=>{if(!muted)ctx();},{passive:true}));
+$('snd').onclick=()=>{muted=!muted;if(master)master.gain.value=muted?0:.9;
+ $('sndTxt').textContent=muted?'Sound off':'Sound on';$('waves').style.display=muted?'none':'';$('slash').style.display=muted?'':'none';
+ $('snd').setAttribute('aria-pressed',String(muted));$('snd').setAttribute('aria-label',muted?'Unmute sound':'Mute sound');if(!muted)sfx.click();};
+
+/* ---------- Crowd ---------- */
+const SK=['#f3c79b','#e0a370','#c58655','#8a5a38','#f7d6b3'],HT=['#8a5a2b','#3b2a22','#b0562a','#d2a45a','#5f7a3a','#6a3b6e','#2f5f8a'],
+SH=['#2f6fa3','#b5452c','#3d8a5a','#d8a42d','#7a4aa0','#c9577a','#e07a2e'],KS=[.95,1.06,.9,1.1,1,.92,1.08,.97,1.03];
+function figure(i,k){
+ const sk=SK[(i*2)%5],ht=HT[(i*3+1)%7],sh=SH[(i*5+2)%7],dk='#1c1613',ol='#2a1708',must=i%3!==2;
+ const arm=s=>{const x1=s?44:16,x2=s?51:9;return `<g class="${s?'aR':'aL'}"><path d="M${x1} 64L${x2} 90" stroke="${ol}" stroke-width="10" stroke-linecap="round"/><path d="M${x1} 64L${x2} 90" stroke="${sh}" stroke-width="7.5" stroke-linecap="round"/><circle cx="${x2}" cy="91" r="4.4" fill="${sk}" stroke="${ol}" stroke-width="1.2"/></g>`;};
+ return `<div class="p" style="--k:${k||1}"><svg viewBox="0 0 60 100" aria-hidden="true">
+ <path d="M10 100Q10 58 30 54Q50 58 50 100Z" fill="${sh}" stroke="${ol}" stroke-width="1.4"/>
+ <path d="M20 52H40L30 67Z" fill="#a8281a" stroke="${ol}"/>${arm(0)}${arm(1)}
+ <circle cx="30" cy="37" r="14" fill="${sk}" stroke="${ol}" stroke-width="1.4"/>
+ <g class="f n"><circle cx="24" cy="36" r="2" fill="${dk}"/><circle cx="36" cy="36" r="2" fill="${dk}"/><path d="M26 45H34" stroke="${dk}" stroke-width="1.8" stroke-linecap="round"/></g>
+ <g class="f h"><circle cx="20" cy="42" r="2.8" fill="#e8745a" opacity=".5"/><circle cx="40" cy="42" r="2.8" fill="#e8745a" opacity=".5"/><path d="M20.5 37Q24 31.5 27.5 37M32.5 37Q36 31.5 39.5 37" fill="none" stroke="${dk}" stroke-width="2" stroke-linecap="round"/><path d="M22.5 42Q30 55 37.5 42Z" fill="#7a1f1d" stroke="${dk}" stroke-width="1.2"/></g>
+ <g class="f s"><ellipse cx="24" cy="36" rx="4.2" ry="5" fill="#fff" stroke="${dk}"/><ellipse cx="36" cy="36" rx="4.2" ry="5" fill="#fff" stroke="${dk}"/><circle cx="24" cy="36.6" r="1.5" fill="${dk}"/><circle cx="36" cy="36.6" r="1.5" fill="${dk}"/><ellipse cx="30" cy="46.5" rx="3" ry="4.2" fill="#5a1410" stroke="${dk}"/><path d="M47.5 30Q51 35 47.5 39Q44 35 47.5 30Z" fill="#7fd0f5"/></g>
+ <g class="f a"><circle cx="24" cy="37.5" r="2" fill="${dk}"/><circle cx="36" cy="37.5" r="2" fill="${dk}"/><path d="M19.5 31.8L27.5 35.4M40.5 31.8L32.5 35.4" stroke="${dk}" stroke-width="2.4" stroke-linecap="round"/><path d="M24 48Q30 41.5 36 48" fill="none" stroke="${dk}" stroke-width="2.2" stroke-linecap="round"/></g>
+ ${must?`<path d="M22 42Q26 38.5 30 42Q34 38.5 38 42Q34 45.2 30 43.2Q26 45.2 22 42Z" fill="#4a2c14"/>`:''}
+ <ellipse cx="30" cy="25.5" rx="25" ry="5.5" fill="${ht}" stroke="${ol}" stroke-width="1.2"/>
+ <path d="M16 26Q15 5 30 5Q45 5 44 26Q30 31 16 26Z" fill="${ht}" stroke="${ol}" stroke-width="1.2" stroke-linejoin="round"/>
+ <path d="M16.4 21.5Q30 27.5 43.6 21.5L43.8 17.5Q30 23.5 16.2 17.5Z" fill="#1c1613" opacity=".45"/></svg></div>`;
+}
+const crowd=$('crowd'),shoutEl=$('shout'),art=$('art'),swingG=$('swingG'),stage=$('stage'),flashEl=$('flash');
+for(let i=0;i<9;i++)crowd.insertAdjacentHTML('beforeend',figure(i,KS[i]));
+for(let i=0;i<3;i++)$('mfaces').insertAdjacentHTML('beforeend',figure(i*3+2,1));
+let ct;
+function setCrowd(k,sticky){crowd.className='crowd';void crowd.offsetWidth;crowd.className='crowd '+k;clearTimeout(ct);if(!sticky&&k!=='idle')ct=setTimeout(()=>setCrowd('idle'),1400);}
+function shout(t,good){shoutEl.textContent=t;shoutEl.className='shout'+(good?' good':'');void shoutEl.offsetWidth;shoutEl.classList.add('show');}
+
+/* ---------- QR encoder (byte mode, level L, v1-25) ---------- */
+const QR=(()=>{
+const EC=[0,7,10,15,20,26,18,20,24,30,18,20,24,26,30,22,24,28,30,28,28,28,28,30,30,26],NB=[0,1,1,1,1,1,2,2,2,2,4,4,4,4,4,6,6,6,6,7,8,8,9,9,10,12];
+const raw=v=>{let r=(16*v+128)*v+64;if(v>=2){const n=(v/7|0)+2;r-=(25*n-10)*n-55;if(v>=7)r-=36;}return r;};
+const mul=(x,y)=>{let z=0;for(let i=7;i>=0;i--){z=(z<<1)^((z>>>7)*0x11D);z^=((y>>>i)&1)*x;}return z;};
+const rs=(d,n)=>{const g=new Array(n).fill(0);g[n-1]=1;let r=1;for(let i=0;i<n;i++){for(let j=0;j<n;j++){g[j]=mul(g[j],r);if(j+1<n)g[j]^=g[j+1];}r=mul(r,2);}const o=new Array(n).fill(0);d.forEach(b=>{const f=b^o.shift();o.push(0);g.forEach((c,i)=>{o[i]^=mul(c,f);});});return o;};
+const bit=(x,i)=>((x>>>i)&1)===1;
+function encode(text){
+ const by=Array.from(new TextEncoder().encode(text));let ver=0,cap=0;
+ for(let v=1;v<=25;v++){const dc=(raw(v)>>3)-EC[v]*NB[v];if(4+(v<10?8:16)+8*by.length<=dc*8){ver=v;cap=dc;break;}}
+ if(!ver)return null;
+ const bits=[],put=(x,n)=>{for(let i=n-1;i>=0;i--)bits.push((x>>>i)&1);};
+ put(4,4);put(by.length,ver<10?8:16);by.forEach(b=>put(b,8));put(0,Math.min(4,cap*8-bits.length));while(bits.length%8)bits.push(0);
+ for(let p=0xEC;bits.length<cap*8;p^=0xFD)put(p,8);
+ const data=[];for(let i=0;i<bits.length;i+=8){let b=0;for(let j=0;j<8;j++)b=b<<1|bits[i+j];data.push(b);}
+ const nb=NB[ver],el=EC[ver],rc=raw(ver)>>3,ns=nb-rc%nb,sl=(rc/nb)|0,blocks=[];
+ for(let i=0,k=0;i<nb;i++){const d=data.slice(k,k+sl-el+(i<ns?0:1));k+=d.length;const e=rs(d,el);if(i<ns)d.push(0);blocks.push(d.concat(e));}
+ const cw=[];for(let i=0;i<blocks[0].length;i++)blocks.forEach((b,j)=>{if(i!==sl-el||j>=ns)cw.push(b[i]);});
+ const n=ver*4+17,m=[],f=[];for(let i=0;i<n;i++){m.push(new Array(n).fill(false));f.push(new Array(n).fill(false));}
+ const sf=(x,y,d)=>{m[y][x]=d;f[y][x]=true;};
+ for(let i=0;i<n;i++){sf(6,i,i%2===0);sf(i,6,i%2===0);}
+ [[3,3],[n-4,3],[3,n-4]].forEach(c=>{for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const d=Math.max(Math.abs(dx),Math.abs(dy)),x=c[0]+dx,y=c[1]+dy;if(x>=0&&x<n&&y>=0&&y<n)sf(x,y,d!==2&&d!==4);}});
+ let ap=[];if(ver>1){const na=(ver/7|0)+2,st=Math.ceil((ver*4+4)/(na*2-2))*2;ap=[6];for(let p=n-7;ap.length<na;p-=st)ap.splice(1,0,p);}
+ ap.forEach((x,i)=>ap.forEach((y,j)=>{if((i===0&&j===0)||(i===0&&j===ap.length-1)||(i===ap.length-1&&j===0))return;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)sf(x+dx,y+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1);}));
+ const fmt=k=>{const d=8|k;let r=d;for(let i=0;i<10;i++)r=(r<<1)^((r>>>9)*0x537);const b=((d<<10)|r)^0x5412;
+  for(let i=0;i<=5;i++)sf(8,i,bit(b,i));sf(8,7,bit(b,6));sf(8,8,bit(b,7));sf(7,8,bit(b,8));for(let i=9;i<15;i++)sf(14-i,8,bit(b,i));
+  for(let i=0;i<8;i++)sf(n-1-i,8,bit(b,i));for(let i=8;i<15;i++)sf(8,n-15+i,bit(b,i));sf(8,n-8,true);};
+ fmt(0);
+ if(ver>=7){let r=ver;for(let i=0;i<12;i++)r=(r<<1)^((r>>>11)*0x1F25);const b=(ver<<12)|r;for(let i=0;i<18;i++){const a=n-11+i%3,c=(i/3)|0;sf(a,c,bit(b,i));sf(c,a,bit(b,i));}}
+ let q=0;for(let right=n-1;right>=1;right-=2){if(right===6)right=5;for(let v=0;v<n;v++)for(let j=0;j<2;j++){const x=right-j,y=((right+1)&2)===0?n-1-v:v;if(!f[y][x]&&q<cw.length*8){m[y][x]=bit(cw[q>>>3],7-(q&7));q++;}}}
+ const am=k=>{for(let y=0;y<n;y++)for(let x=0;x<n;x++){if(f[y][x])continue;let v;switch(k){case 0:v=(x+y)%2===0;break;case 1:v=y%2===0;break;case 2:v=x%3===0;break;case 3:v=(x+y)%3===0;break;case 4:v=((x/3|0)+(y>>1))%2===0;break;case 5:v=x*y%2+x*y%3===0;break;case 6:v=(x*y%2+x*y%3)%2===0;break;default:v=((x+y)%2+x*y%3)%2===0;}if(v)m[y][x]=!m[y][x];}};
+ const pen=()=>{let p=0;for(let t=0;t<2;t++)for(let a=0;a<n;a++){let run=1;for(let b=1;b<=n;b++){const c=b<n&&(t?m[b][a]:m[a][b])===(t?m[b-1][a]:m[a][b-1]);if(c)run++;else{if(run>=5)p+=run-2;run=1;}}}
+  for(let y=0;y<n-1;y++)for(let x=0;x<n-1;x++){const c=m[y][x];if(c===m[y][x+1]&&c===m[y+1][x]&&c===m[y+1][x+1])p+=3;}return p;};
+ let best=0,bp=1e9;for(let k=0;k<8;k++){am(k);fmt(k);const p=pen();if(p<bp){bp=p;best=k;}am(k);}
+ am(best);fmt(best);return{n:n,m:m};
+}
+function draw(cv,text){const r=encode(text);if(!r)return false;const sc=Math.max(3,Math.floor(320/(r.n+8))),W=(r.n+8)*sc;cv.width=cv.height=W;const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,W,W);c.fillStyle='#120a05';
+ for(let y=0;y<r.n;y++)for(let x=0;x<r.n;x++)if(r.m[y][x])c.fillRect((x+4)*sc,(y+4)*sc,sc,sc);return true;}
+return{encode:encode,draw:draw};
+})();
+/*QR-END*/
+
+/* ---------- Challenge link: plain #hash so it works in a shared artifact ---------- */
+const hex=s=>Array.from(new TextEncoder().encode(s),b=>b.toString(16).padStart(2,'0')).join('');
+const unhex=h=>new TextDecoder().decode(new Uint8Array((h.match(/../g)||[]).map(x=>parseInt(x,16))));
+function readHash(){
+ const m=/^#c([0-9a-f]+)-([0-9a-f]*)$/.exec(location.hash);if(!m)return;
+ try{const w=unhex(m[1]).toUpperCase(),h=unhex(m[2]).slice(0,60);if(/^[A-Z]{2,20}$/.test(w))begin(w,h,true);}catch(e){}
+}
+function refreshLink(){
+ const f=S.pend;if(!f)return;const base=$('base').value.trim().split('#')[0];
+ if(!/^https?:\/\//i.test(base)){$('lnk').value='';$('lmsg').textContent='Enter the shared address of this game (it must start with https://).';return;}
+ const url=base+'#c'+hex(f.w)+'-'+hex(f.h);$('lnk').value=url;
+ if(!QR.draw($('qr'),url)){$('lmsg').textContent='Link too long for a QR code. Shorten the hint.';return;}
+ $('lmsg').textContent='Player 2: scan the QR code with a phone camera, or send them the link. First press Share on this artifact so Player 2 is allowed to open it.';
+}
+function copyLink(){const t=$('lnk').value;if(!t)return;try{navigator.clipboard.writeText(t).catch(()=>{});}catch(e){}$('lnk').focus();$('lnk').select();try{document.execCommand('copy');}catch(e){}}
+
+/* ---------- Setup & roles ---------- */
+function scoreboard(){$('score').hidden=!!S.link;const n=i=>'Player '+(i+1)+' · '+(S.setter===i?'Setter':'Guesser');
+ $('score').innerHTML='<div class="plate">'+n(0)+'<b>'+S.score[0]+'</b></div><div class="plate">'+n(1)+'<b>'+S.score[1]+'</b></div>';}
+function roles(){$('setTitle').textContent='Player '+(S.setter+1)+': choose a secret word';$('setNote').textContent='Player '+(2-S.setter)+', look away while the word is typed.';scoreboard();}
+['QWERTYUIOP','ASDFGHJKL','ZXCVBNM'].forEach(r=>{const d=document.createElement('div');d.className='kr';
+ [...r].forEach(c=>{const b=document.createElement('button');b.type='button';b.className='k';b.textContent=c;b.dataset.l=c;b.setAttribute('aria-label','Letter '+c);
+  b.addEventListener('pointerdown',()=>{if(!b.disabled)sfx.click();});b.addEventListener('click',()=>guess(c));d.appendChild(b);});$('kb').appendChild(d);});
+$('eye').onclick=()=>{const w=$('word'),h=w.type==='password';w.type=h?'text':'password';$('eye').textContent=h?'Hide':'Show';$('eye').setAttribute('aria-pressed',String(h));sfx.click();};
+function readForm(){
+ const w=$('word').value.trim().toUpperCase(),h=$('hint').value.trim();
+ if(!/^[A-Z]{2,20}$/.test(w)){const e=$('err');e.textContent='Use only English letters A to Z: 2 to 20 letters, no spaces, numbers or accents.';e.hidden=false;return null;}
+ $('err').hidden=true;return{w:w,h:h};
+}
+function startRound(){const f=readForm();if(f){sfx.click();begin(f.w,f.h,false);}}
+$('mk').onclick=()=>{const f=readForm();if(!f)return;sfx.click();S.pend=f;$('linkBox').hidden=false;refreshLink();copyLink();};
+$('base').addEventListener('input',refreshLink);$('cp').onclick=()=>{sfx.click();copyLink();};$('lnk').onclick=()=>$('lnk').select();
+function begin(w,h,fromLink){
+ S.link=fromLink;S.pend=null;$('ban').hidden=!fromLink;$('score').hidden=fromLink;$('linkBox').hidden=true;$('err').hidden=true;$('word').value='';$('hint').value='';$('word').type='password';$('eye').textContent='Show';
+ Object.assign(S,{word:w,wrong:0,over:false});S.guessed=new Set();resetScene();
+ document.querySelectorAll('.k').forEach(k=>{k.disabled=false;k.className='k';});
+ const c=$('clue');c.textContent='';const b=document.createElement('b');b.textContent='Hint';c.appendChild(b);c.appendChild(document.createTextNode(h||'No hint this time. Good luck, partner!'));
+ $('setup').hidden=true;$('game').hidden=false;if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+ setCrowd('idle');render();bullets();shout('SHOWDOWN!',true);
+}
+$('start').onclick=startRound;
+$('word').addEventListener('keydown',e=>{if(e.key==='Enter')startRound();});
+
+/* ---------- Game ---------- */
+const reveal=i=>document.querySelectorAll('.part[data-p="'+i+'"]').forEach(e=>e.classList.add('on'));
+function resetScene(){document.querySelectorAll('.part').forEach(p=>p.classList.remove('on'));art.classList.remove('saved','dead');swingG.classList.remove('swing');}
+function render(rev,last){$('wordBox').innerHTML=[...S.word].map((c,i)=>{const got=S.guessed.has(c),nw=got&&c===last;
+ return '<div class="ch'+(nw?' in':'')+(rev&&!got?' miss':'')+'"'+(nw?' style="animation-delay:'+(i*.06)+'s"':'')+'>'+(got||rev?c:'&nbsp;')+'</div>';}).join('');}
+function bullets(){$('bul').innerHTML=Array.from({length:MAX},(_,i)=>'<i class="'+(i<S.wrong?'used':'')+'"></i>').join('');
+ const w=[...S.guessed].filter(c=>!S.word.includes(c));$('wl').textContent=w.length?w.join(' '):'-';}
+function guess(l){
+ if(S.over||S.guessed.has(l))return;S.guessed.add(l);
+ const key=document.querySelector('.k[data-l="'+l+'"]');key.disabled=true;
+ if(S.word.includes(l)){key.classList.add('ok');render(false,l);if([...S.word].every(c=>S.guessed.has(c)))return end(true);
+  sfx.good();setCrowd('cheer');shout(pick(SHOUT.good),true);
+ }else{key.classList.add('bad');reveal(S.wrong);S.wrong++;bullets();
+  stage.classList.remove('shake');void stage.offsetWidth;stage.classList.add('shake');flashEl.classList.remove('go');void flashEl.offsetWidth;flashEl.classList.add('go');
+  if(S.wrong>=MAX)return end(false);sfx.bad();setCrowd('wrong');shout(pick(SHOUT.bad),false);}
+ bullets();
+}
+function end(win){
+ S.over=true;bullets();document.querySelectorAll('.k').forEach(k=>k.disabled=true);
+ if(win){if(!S.link)S.score[2-S.setter-1]++;render(false);for(let i=1;i<6;i++)reveal(i);setTimeout(()=>art.classList.add('saved'),350);setCrowd('cheer',true);shout('COWBOY SAVED!',true);sfx.win();}
+ else{if(!S.link)S.score[S.setter]++;render(true);for(let i=0;i<6;i++)reveal(i);art.classList.add('dead');swingG.classList.add('swing');setCrowd('lose',true);shout('GAME OVER',false);sfx.lose();}
+ scoreboard();setTimeout(()=>popup(win),1600);
+}
+function popup(win){
+ const g=2-S.setter,left=MAX-S.wrong,who=S.link?'You':'Player '+g;$('again').textContent=S.link?'Post your own challenge':'Next round · swap roles';
+ $('notice').className='notice '+(win?'win':'lose');$('mfaces').className='crowd mini '+(win?'cheer':'lose');
+ $('mTitle').textContent=win?'Cowboy saved!':'Game over';
+ $('mMsg').textContent=win?who+' guessed the word with '+left+' bullet'+(left===1?'':'s')+' to spare. The rope is cut and the whole town cheers! The word was:':who+' ran out of bullets and the cowboy swings at high noon. The secret word was:';
+ $('mWord').textContent=S.word;
+ const c=$('conf');c.innerHTML='';
+ if(win){const cols=['#d8a42d','#b5452c','#3d8a5a','#2f6fa3','#c9577a','#F4E8D1'];
+  for(let i=0;i<60;i++){const e=document.createElement('i');e.style.left=Math.random()*100+'%';e.style.background=pick(cols);e.style.animationDuration=(2+Math.random()*2.5)+'s';e.style.animationDelay=Math.random()*1.4+'s';c.appendChild(e);}}
+ $('modal').hidden=false;$('again').focus({preventScroll:true});
+}
+$('again').onclick=()=>{sfx.click();$('modal').hidden=true;if(S.link){S.link=false;S.setter=0;$('ban').hidden=true;try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}}else S.setter=1-S.setter;$('game').hidden=true;$('setup').hidden=false;resetScene();setCrowd('idle');roles();window.scrollTo({top:0,behavior:'smooth'});};
+document.addEventListener('keydown',e=>{
+ if(S.over||$('game').hidden||!$('modal').hidden||e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|TEXTAREA)$/.test(e.target.tagName||''))return;
+ if(/^[a-z]$/i.test(e.key)){e.preventDefault();const L=e.key.toUpperCase();if(!S.guessed.has(L)){sfx.click();guess(L);}}
+});
+try{if(window.self===window.top&&/^https?:$/.test(location.protocol))$('base').value=location.href.split('#')[0].split('?')[0];}catch(e){}
+roles();setCrowd('idle');readHash();window.addEventListener('hashchange',readHash);
+})();
+</script>
+</body>
+</html>
