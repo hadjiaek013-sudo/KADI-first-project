@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>العصر الجاهلي: عرض تقديمي</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;800&display=swap');
+:root{--bg:#f5e9d0;--bg2:#e6cf9f;--ink:#2a1a0e;--mut:#6a5232;--ac:#a63d22;--gold:#9a6a12;--card:rgba(255,248,232,.72);--line:rgba(130,85,25,.3);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e0a14;--bg2:#2b1a12;--ink:#f6e9d0;--mut:#c9b28a;--ac:#f0905f;--gold:#f0c35c;--card:rgba(40,26,22,.62);--line:rgba(240,195,92,.28)}}
+:root[data-theme="dark"]{--bg:#0e0a14;--bg2:#2b1a12;--ink:#f6e9d0;--mut:#c9b28a;--ac:#f0905f;--gold:#f0c35c;--card:rgba(40,26,22,.62);--line:rgba(240,195,92,.28)}
+*{box-sizing:border-box;margin:0}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{height:100%;font-family:'Cairo',Tahoma,sans-serif;color:var(--ink);background:radial-gradient(ellipse at 50% 115%,var(--bg2),var(--bg) 68%);overflow:hidden}
+#sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.frame{position:fixed;inset:10px 10px 74px;border:1px solid var(--line);border-radius:18px;pointer-events:none}
+.frame::after{content:"";position:absolute;inset:6px;border:1px dashed var(--line);border-radius:13px}
+.dune{position:fixed;bottom:0;left:0;width:100%;height:20vh;opacity:.22;pointer-events:none}
+.stage{position:relative;height:100%}
+.slide{position:absolute;inset:0 0 64px;padding:4vh 7vw;display:flex;flex-direction:column;justify-content:safe center;overflow-y:auto;visibility:hidden;opacity:0;transform:translateX(36px) scale(.985);transition:opacity .7s ease,transform .9s cubic-bezier(.2,.8,.2,1),visibility .7s}
+.slide.active{visibility:visible;opacity:1;transform:none}
+.slide::before{content:attr(data-k);position:absolute;inset-inline-start:4vw;top:2vh;font-family:'Amiri',serif;font-size:clamp(7rem,24vw,18rem);color:var(--gold);opacity:.07;line-height:1;pointer-events:none}
+.a{opacity:0}
+.slide.active .a{opacity:1;animation:up 1s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i)*.12s + .15s)}
+@keyframes up{from{opacity:0;transform:translateY(30px) scale(.97);filter:blur(6px)}}
+@keyframes rise{from{opacity:0;transform:translateY(60px);filter:blur(10px)}}
+@keyframes glow{50%{text-shadow:0 0 32px var(--gold)}}
+@keyframes draw{from{stroke-dashoffset:300}}
+h1{font-family:'Amiri',serif;font-size:clamp(3.2rem,11vw,8rem);color:var(--ac);line-height:1.15;text-shadow:0 0 24px rgba(240,195,92,.3)}
+h1 span{display:inline-block;animation:rise 1.2s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--d)*.35s + .3s)}
+h2{font-family:'Amiri',serif;font-size:clamp(1.9rem,4.8vw,3.1rem);color:var(--ac);margin-bottom:.35em;line-height:1.3}
+h3{color:var(--gold);font-size:1.15rem;margin-bottom:.25em;font-weight:800}
+p,li{font-size:clamp(.95rem,1.9vw,1.18rem);line-height:1.9}
+ul{padding-inline-start:1.2em}
+.sub{font-family:'Amiri',serif;font-size:clamp(1.2rem,3vw,2rem);color:var(--mut)}
+.chip{align-self:flex-start;border:1px solid var(--gold);color:var(--gold);border-radius:99px;padding:1px 16px;font-size:.9rem;margin-bottom:.6em}
+.orn{width:min(300px,70%);height:20px;margin:.5em 0}
+.hero{text-align:center;align-items:center}
+.hero .orn{align-self:center}
+.hero .chip{align-self:center}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin-top:.7em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 22px;box-shadow:0 10px 30px rgba(0,0,0,.12);transition:transform .35s,border-color .35s,box-shadow .35s}
+.card:hover{transform:translateY(-8px);border-color:var(--gold);box-shadow:0 18px 40px rgba(0,0,0,.25),0 0 24px -6px var(--gold)}
+.big{font-family:'Amiri',serif;font-size:clamp(2.2rem,5.5vw,3.8rem);color:var(--gold);line-height:1.1}
+.verse{font-family:'Amiri',serif;font-size:clamp(1.15rem,2.5vw,1.6rem);line-height:2.1;border-inline-start:4px solid var(--ac);padding-inline-start:14px;margin:.5em 0;white-space:pre-line}
+.tl{border-inline-start:3px solid var(--gold);padding-inline-start:26px}
+.tl>div{position:relative;margin-bottom:12px}
+.tl>div::before{content:"";position:absolute;inset-inline-start:-36px;top:.65em;width:14px;height:14px;border-radius:50%;background:var(--ac);box-shadow:0 0 0 5px var(--line),0 0 14px var(--ac)}
+.tag{display:inline-block;background:var(--ac);color:var(--bg);border-radius:99px;padding:0 12px;font-size:.85rem;margin:2px 0 2px 6px}
+.flip{perspective:1000px;min-height:310px;cursor:pointer}
+.flip .in{position:relative;height:100%;min-height:310px;transition:transform .9s;transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:20px;border:1px solid var(--gold);padding:20px;display:flex;flex-direction:column;justify-content:center;background:var(--card);overflow:auto}
+.face.bk{transform:rotateY(180deg)}
+.hint{color:var(--mut);font-size:.85rem;margin-top:.8em}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:.5em 0 1em}
+.tabs button,.bar button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:5px 14px;transition:.25s}
+.tabs button.on,.tabs button:hover,.bar button:hover{background:var(--ac);color:var(--bg);border-color:var(--ac)}
+#mp{animation:up .6s both}
+.flow{display:flex;flex-wrap:wrap;gap:14px;align-items:stretch}
+.flow .card{flex:1 1 200px;position:relative}
+.flow .card b{position:absolute;top:-14px;inset-inline-start:14px;background:var(--ac);color:var(--bg);border-radius:50%;width:2em;height:2em;display:grid;place-items:center}
+.bar{position:fixed;bottom:0;inset-inline:0;height:64px;padding:0 16px env(safe-area-inset-bottom,0px);display:flex;align-items:center;gap:10px;background:var(--card);border-top:1px solid var(--line);z-index:5}
+.prog{flex:1;height:8px;background:var(--line);border-radius:9px;overflow:hidden;cursor:pointer}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--ac));transition:width .9s cubic-bezier(.2,.8,.2,1);box-shadow:0 0 12px var(--gold)}
+#cnt{min-width:3.6em;text-align:center;color:var(--mut)}
+.tw{white-space:pre-line}
+.card,.face,.bar,.pm{background:color-mix(in srgb,var(--bg2) 90%,transparent)}
+.pm{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);inset-inline-end:20px;z-index:6;display:none;gap:10px;align-items:center;padding:8px 14px;border:1px solid var(--gold);border-radius:14px;font-size:.95rem}
+.pm.on{display:flex}
+.pm b{font-size:1.3rem;color:var(--gold);font-variant-numeric:tabular-nums}
+.pm button{font:inherit;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:2px 10px}
+.pm button.on{background:var(--ac);color:var(--bg)}
+::selection{background:var(--ac);color:var(--bg)}
+.aur{position:fixed;inset:-20%;pointer-events:none;background:radial-gradient(40% 35% at 25% 30%,color-mix(in srgb,var(--ac) 22%,transparent),transparent 70%),radial-gradient(45% 40% at 75% 65%,color-mix(in srgb,var(--gold) 18%,transparent),transparent 70%);opacity:.8}
+@keyframes drift{to{transform:translate3d(6%,4%,0) rotate(6deg) scale(1.1)}}
+h2::after{content:"";display:block;height:3px;width:0;margin-top:.2em;border-radius:3px;background:linear-gradient(270deg,var(--gold),transparent);transition:width 1.3s .5s cubic-bezier(.2,.8,.2,1)}
+.slide.active h2::after{width:min(240px,55%)}
+.slide.active::after{content:"";position:absolute;top:0;inset-inline:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);transform-origin:right;animation:sweep 1.6s ease-out both;pointer-events:none}
+@keyframes sweep{from{transform:scaleX(0);opacity:1}55%{transform:scaleX(1);opacity:1}to{transform:scaleX(1);opacity:0}}
+.route{stroke-dasharray:7 7;animation:flow 6s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-28}}
+.pin{opacity:.95;cursor:pointer;transition:.3s}
+.pin:hover{fill:var(--ac)}
+.pin.sel{fill:var(--ac);stroke:var(--gold);stroke-width:4}
+@keyframes ping{50%{transform:scale(1.9);opacity:.45}}
+.qb{font:inherit;cursor:pointer;display:block;width:100%;text-align:start;margin:8px 0;padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:1.05rem;transition:.25s}
+.qb:hover:not(:disabled){border-color:var(--gold);transform:translateX(-6px)}
+.qb.ok{background:#2e8b57;color:#fff;border-color:#2e8b57}
+.qb.no{background:#b3322a;color:#fff;border-color:#b3322a}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important}}
+</style>
+</head>
+<body>
+<div class="aur"></div>
+<canvas id="sky"></canvas>
+<div class="frame"></div>
+<svg class="dune" viewBox="0 0 1200 200" preserveAspectRatio="none"><path d="M0 200V120C150 60 280 70 420 120S700 170 850 110 1100 50 1200 100V200Z" fill="var(--gold)"/></svg>
+<svg width="0" height="0" style="position:absolute"><symbol id="o" viewBox="0 0 300 20"><path d="M0 10H118M182 10H300" stroke="var(--gold)" stroke-width="1.5" stroke-dasharray="300" style="animation:draw 2s both"/><path d="M150 1l9 9-9 9-9-9z" fill="var(--ac)"/><circle cx="128" cy="10" r="3" fill="var(--gold)"/><circle cx="172" cy="10" r="3" fill="var(--gold)"/></symbol></svg>
+
+<div class="stage">
+
+<section class="slide hero active">
+<div class="chip a">بحث في اللغة العربية</div>
+<svg class="orn a"><use href="#o"/></svg>
+<h1 class="split">العصر الجاهلي</h1>
+<svg class="orn a"><use href="#o"/></svg>
+<p class="sub a tw">رحلةٌ إلى زمنٍ صاغت فيه الصحراءُ البيان</p>
+<div class="a" style="margin-top:1.2em"><h3>من إعداد الطلبة</h3><div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px"><span class="tag">حاجي عبد القادر اسلام</span><span class="tag">ناجوي عمران</span><span class="tag">كبير يحي اسلام</span><span class="tag">طاهري يوسف</span></div></div>
+<p class="a" style="color:var(--mut);margin-top:1em">← للتنقل · F للشاشة الكاملة · اضغط البطاقات لتنقلب</p>
+</section>
+
+<section class="slide">
+<div class="chip a">الفهرس</div>
+<h2 class="a">ما هو العصر الجاهلي؟</h2>
+<p class="a">الفترة التي سبقت الإسلام، ويُحدَّد منها نحو مئة وخمسين سنة وصلنا فيها شعرٌ موثوق. و«الجاهلية» ليست جهلاً بالأدب، بل جهلٌ بالدين الحق وما رافقه من عصبية وسفك دماء.</p>
+<div class="grid">
+<div class="card a" onclick="go(2)"><div class="big">١</div><h3>الطبيعة الجاهلية</h3><p>الموقع · المزايا · التاريخ</p></div>
+<div class="card a" onclick="go(5)"><div class="big">٢</div><h3>الشعر والشعراء</h3><p>عكاظ · المعلقات · القصيدة · الشعراء</p></div>
+<div class="card a" onclick="go(11)"><div class="big">٣</div><h3>البيئة الجاهلية</h3><p>العيش · الحروب · السياسة · القيم</p></div>
+</div>
+<div class="grid">
+<div class="a"><div class="big"><span data-n="150">0</span></div><p>سنة من الشعر الموثوق</p></div>
+<div class="a"><div class="big"><span data-n="7">0</span></div><p>معلقات مشهورة</p></div>
+<div class="a"><div class="big"><span data-n="3">0</span>م</div><p>كم² مساحة الجزيرة</p></div>
+<div class="a"><div class="big"><span data-n="4">0</span></div><p>أشهر حرم للسلام</p></div>
+</div>
+</section>
+
+<section class="slide">
+<div class="chip a">الباب الأول: الطبيعة الجاهلية</div>
+<h2 class="a">الموقع الجغرافي ومزاياه</h2>
+<p class="a">جزيرة العرب في جنوب غرب آسيا، يحيط بها البحر الأحمر غرباً والخليج العربي وبحر عُمان شرقاً والمحيط الهندي جنوباً، وتحدّها شمالاً بادية الشام والعراق. صحراء وجبال وأنهار قليلة.</p>
+<div class="grid">
+<div class="card a"><h3>موقع استراتيجي</h3><p>بين آسيا وأفريقيا وأوروبا: ملتقى تجارة الشرق والغرب، من اللبان والبخور إلى بضائع الهند.</p></div>
+<div class="card a"><h3>حماية طبيعية</h3><p>صدّت صحراؤها الغزاة، فلم يحتلها الفرس ولا الروم احتلالاً كاملاً.</p></div>
+<div class="card a"><h3>صفاء اللغة</h3><p>بعدٌ عن العجمة، فنمت فصيحة قوية، لساناً صالحاً لنزول القرآن.</p></div>
+<div class="card a"><h3>مكانة مكة</h3><p>الكعبة تجمع العرب دينياً وتجارياً، وبها استقرت قريش.</p></div>
+</div>
+</section>
+
+<section class="slide">
+<div class="chip a">الباب الأول: الطبيعة الجاهلية</div>
+<h2 class="a">تاريخ المنطقة</h2>
+<div class="tl">
+<div class="a"><h3>حضارات قديمة</h3><p>عاد وثمود، ثم في اليمن <span class="tag">معين</span><span class="tag">سبأ</span><span class="tag">حِمْير</span> وسدّ مأرب الذي أدّى انهياره إلى تفرق قبائل اليمن.</p></div>
+<div class="a"><h3>دول الأطراف</h3><p><b>الغساسنة</b> بالشام تابعون للروم، و<b>المناذرة</b> بالحيرة تابعون للفرس، و<b>كندة</b> في وسط الجزيرة.</p></div>
+<div class="a"><h3>الحجاز ونجد</h3><p>قبائل متفرقة لا تجمعها دولة، فغلبت عليهم الحياة القبلية.</p></div>
+<div class="a"><h3>عام الفيل (نحو 570م)</h3><p>أبرهة الحبشي يقصد هدم الكعبة فيُردّ، وفيه وُلد النبي ﷺ، وبعده بنحو أربعين سنة جاءت البعثة.</p></div>
+</div>
+</section>
+
+<section class="slide">
+<div class="chip a">الباب الأول: الطبيعة الجاهلية</div>
+<h2 class="a">خريطة الجزيرة وطرق القوافل (مخطط تقريبي)</h2>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr));align-items:center">
+<svg class="a" viewBox="0 0 400 270" style="width:100%;max-height:54vh"><path d="M150 20L260 30L300 70L330 110L350 140L385 170L340 205L260 232L200 252L150 232L108 172L88 120L110 70Z" fill="var(--card)" stroke="var(--gold)" stroke-width="2"/><path class="route" d="M150 215Q108 185 120 150T112 115T140 30" fill="none" stroke="var(--ac)" stroke-width="2.5"/><g fill="var(--gold)"><circle class="pin" cx="120" cy="150" r="8" data-i="0"/><circle class="pin" cx="112" cy="115" r="8" data-i="1"/><circle class="pin" cx="150" cy="215" r="8" data-i="2"/><circle class="pin" cx="140" cy="30" r="8" data-i="3"/><circle class="pin" cx="265" cy="42" r="8" data-i="4"/><circle class="pin" cx="220" cy="125" r="8" data-i="5"/></g><g font-size="13" fill="var(--ink)" font-family="Cairo,sans-serif" text-anchor="middle"><text x="152" y="154">مكة</text><text x="145" y="119">يثرب</text><text x="185" y="219">اليمن</text><text x="140" y="15">الغساسنة</text><text x="265" y="30">الحيرة</text><text x="220" y="145">نجد وكندة</text></g><g font-size="11" fill="var(--mut)" font-family="Cairo,sans-serif" text-anchor="middle"><text x="42" y="140">البحر الأحمر</text><text x="345" y="95">الخليج</text></g></svg>
+<div class="card a"><h3>اقرأ الخريطة</h3><div class="verse" id="pinfo" style="white-space:normal;font-size:1.05rem;line-height:1.9">اضغط على أي نقطة ذهبية في الخريطة لتكتشف قصة المكان.</div><ul><li><b>الخط المتحرك:</b> طريق القوافل من اليمن إلى الشام، يمرّ بمكة ويثرب.</li><li><b>شمالاً:</b> الغساسنة (الروم) والمناذرة بالحيرة (الفرس).</li><li><b>غرباً:</b> الحجاز، وقرب الطائف سوق عكاظ.</li><li><b>جنوباً:</b> سبأ وحِمْير وسدّ مأرب.</li><li><b>وسطاً:</b> نجد وكندة بلا دولة مركزية.</li></ul></div>
+</div>
+</section>
+
+<section class="slide">
+<div class="chip a">الباب الثاني: الشعر والشعراء</div>
+<h2 class="a">الشعر ديوان العرب</h2>
+<p class="a">به حفظوا أنسابهم وأيامهم ومآثرهم. إذا نبغ في القبيلة شاعر احتفلت به، لأنه لسانها والمدافع عن شرفها.</p>
+<div class="grid">
+<div class="card a"><h3>سوق عكاظ</h3><p>قرب الطائف في ذي القعدة، تُلقى فيه القصائد ويحكّم النابغة الذبياني بين الشعراء في قبة حمراء. ومعه سوقا مجنّة وذي المجاز.</p></div>
+<div class="card a"><h3>المعلقات</h3><p>أجود ما قالوه، قيل إنها كُتبت وعُلّقت على أستار الكعبة تكريماً لها، وهي أشهر قصائد العصر.</p></div>
+<div class="card a"><h3>كيف وصلنا؟</h3><p>بالرواية الشفوية على ألسنة الرواة، ثم دُوّنت في المفضّليات والأصمعيات وجمهرة أشعار العرب.</p></div>
+<div class="card a"><h3>أغراضه</h3><p>الفخر · المدح · الهجاء · الرثاء · الغزل · الوصف · الحكمة · الاعتذار</p></div>
+</div>
+</section>
+
+<section class="slide">
+<div class="chip a">الباب الثاني: الشعر والشعراء</div>
+<h2 class="a">المعلقات السبع: اضغط على الشاعر</h2>
+<div class="tabs a" id="tabs"></div>
+<div class="card a" id="mp"></div>
+</section>
+
+<section class="slide">
+<div class="chip a">الباب الثاني: الشعر والشعراء</div>
+<h2 class="a">بناء القصيدة الجاهلية</h2>
+<p class="a">قصيدة طويلة موحّدة الوزن والقافية، كل بيت فيها قائم بنفسه، وتسير في العادة على هذا الترتيب:</p>
+<div class="flow">
+<div class="card a"><b>١</b><h3>الوقوف على الأطلال</h3><p>يقف الشاعر على ديار رحل أهلها ويبكيها.</p></div>
+<div class="card a"><b>٢</b><h3>النسيب والغزل</h3><p>يذكر الحبيبة وأيام اللقاء.</p></div>
+<div class="card a"><b>٣</b><h3>وصف الرحلة</h3><p>الناقة أو الفرس والصحراء والليل والوحش.</p></div>
+<div class="card a"><b>٤</b><h3>الغرض الرئيس</h3><p>فخر أو مدح أو حكمة أو اعتذار.</p></div>
+</div>
+<p class="a" style="margin-top:.8em;color:var(--mut)">صورهم من الصحراء: ناقة وسراب ونجم ومطر، فصدقت عاطفتهم لأنها من واقعهم.</p>
+</section>
+
+<section class="slide">
+<div class="chip a">الباب الثاني: الشعر والشعراء</div>
+<h2 class="a">ثلاثة شعراء، ثلاثة أغراض</h2>
+<div class="grid">
+<div class="flip a"><div class="in"><div class="face"><div class="big">الفخر</div><h3>عنترة بن شداد</h3><p>فارس من عبس، ابن أمةٍ حبشية، انتزع حريته بسيفه فصار فخره من صنع نفسه لا من نسبه.</p><span class="hint">اضغط لترى بيته ↺</span></div><div class="face bk"><div class="verse">ولقد ذكرتُكِ والرماحُ نواهلٌ
+مني وبِيضُ الهندِ تقطرُ من دمي</div><p>يتذكر عبلة في أشد القتال، فجمع الفروسية والغزل.</p></div></div></div>
+<div class="flip a"><div class="in"><div class="face"><div class="big">الكرم</div><h3>حاتم الطائي</h3><p>ضُرب به المثل في الجود، يؤثر ضيفه على نفسه وأهله. والضيافة في الصحراء قد تعني نجاة مسافر.</p><span class="hint">اضغط لترى بيته ↺</span></div><div class="face bk"><div class="verse">أماويَّ إنَّ المالَ غادٍ ورائحٌ
+ويبقى من المالِ الأحاديثُ والذِّكرُ</div><p>المال زائل، والباقي الذكر الطيب.</p></div></div></div>
+<div class="flip a"><div class="in"><div class="face"><div class="big">الوصف</div><h3>عبيد بن الأبرص</h3><p>من بني أسد ومن المعمَّرين. يصوّر الديار الخالية والصحراء، فالطبيعة عنده مرآة الفقد والزوال.</p><span class="hint">اضغط لترى بيته ↺</span></div><div class="face bk"><div class="verse">أقفرَ من أهلهِ ملحوبُ
+فالقطبيّاتُ فالذَّنوبُ</div><p>قتله النعمان بن المنذر في يوم بؤسه.</p></div></div></div>
+</div>
+</section>
+
+<section class="slide">
+<div class="chip a">الباب الثاني: الشعر والشعراء</div>
+<h2 class="a">تحليل بيت: كيف نقرأ الشعر الجاهلي؟</h2>
+<div class="verse a">ولقد ذكرتُكِ والرماحُ نواهلٌ
+مني وبِيضُ الهندِ تقطرُ من دمي</div>
+<div class="flow" style="margin-top:18px">
+<div class="card a"><b>١</b><h3>المعنى</h3><p>يتذكر عبلة وهو في قلب المعركة، والرماح تشرب من دمه والسيوف تقطر منه.</p></div>
+<div class="card a"><b>٢</b><h3>الصورة</h3><p>«الرماح نواهل» استعارة تشخيصية: رماحٌ عطشى تشرب. و«بيض الهند» السيوف اللامعة، نُسبت إلى الهند لجودة حديدها.</p></div>
+<div class="card a"><b>٣</b><h3>العاطفة</h3><p>الحب والحرب في لحظة واحدة: لا ينسى حبيبته في أخطر المواقف.</p></div>
+<div class="card a"><b>٤</b><h3>الأثر</h3><p>فخرٌ إنساني: فارس شجاع وعاشق رقيق، فجمع القوة والحنان.</p></div>
+</div>
+<p class="a" style="margin-top:1em;color:var(--mut)">ويكمل الصورة في البيت التالي:</p>
+<div class="verse a">فوددتُ تقبيلَ السيوفِ لأنها
+لمعتْ كبارقِ ثغرِكِ المتبسِّمِ</div>
+</section>
+
+<section class="slide">
+<div class="chip a">الباب الثاني: الشعر والشعراء</div>
+<h2 class="a">وجوه أخرى من الشعر</h2>
+<div class="grid">
+<div class="card a"><h3>الصعاليك</h3><p>شعراء متمردون على القبيلة والفقر. <b>عروة بن الورد</b> يغزو ليطعم الفقراء، و<b>الشنفرى</b> صاحب لامية العرب:</p><div class="verse">أقيموا بني أمي صدورَ مطيِّكم</div></div>
+<div class="card a"><h3>الخنساء</h3><p>أشهر شاعرات العرب. رثت أخويها صخراً ومعاوية رثاءً لم يُسبق إليه، ثم وفدت على النبي ﷺ وأسلمت:</p><div class="verse">كأنه علمٌ في رأسه نارُ</div></div>
+<div class="card a"><h3>الحكمة</h3><p><b>زهير بن أبي سلمى</b> شاعر الحكمة، مدح هرم بن سنان والحارث بن عوف لسعيهما في الصلح بين عبس وذبيان وإنهاء حرب داحس.</p></div>
+</div>
+</section>
+
+<section class="slide">
+<div class="chip a">الباب الثالث: البيئة الجاهلية</div>
+<h2 class="a">نمط العيش والمجتمع</h2>
+<div class="grid">
+<div class="card a"><h3>أهل البادية</h3><p>يرحلون وراء الماء والمرعى، يعيشون على الرعي والغزو. الشجاعة والصبر وشدة الاعتزاز بالقبيلة.</p></div>
+<div class="card a"><h3>أهل الحضر</h3><p>مكة ويثرب والطائف واليمن: تجارة وزراعة واستقرار. ومنها رحلتا قريش، الشتاء إلى اليمن والصيف إلى الشام.</p></div>
+<div class="card a"><h3>الدين</h3><p>عبادة الأصنام: هُبل واللات والعزّى ومناة، وبقايا الحنفاء كزيد بن عمرو وورقة بن نوفل، ويهود ونصارى في يثرب ونجران.</p></div>
+<div class="card a"><h3>المجتمع</h3><p>أحرار وموالٍ وعبيد، وللجار حرمة. ومن عاداتهم المذمومة وأد البنات ومنزلة المرأة المتفاوتة.</p></div>
+</div>
+</section>
+
+<section class="slide">
+<div class="chip a">الباب الثالث: البيئة الجاهلية</div>
+<h2 class="a">أيام العرب: حروب من أسباب صغيرة</h2>
+<p class="a">نزاع على ماء أو مرعى أو ثأر، فتدوم الحرب عقوداً.</p>
+<div class="grid">
+<div class="card a"><div class="big"><span data-n="40">0</span> سنة</div><h3>حرب البسوس</h3><p>بين بكر وتغلب، بسبب قتل ناقة.</p></div>
+<div class="card a"><div class="big"><span data-n="40">0</span> سنة</div><h3>داحس والغبراء</h3><p>بين عبس وذبيان، بسبب سباق فرسين.</p></div>
+<div class="card a"><h3>حرب الفجار</h3><p>قريش وكنانة وقيس عيلان، وقعت في الأشهر الحرم فسُمّيت فجاراً، وحضرها النبي ﷺ فتى.</p></div>
+<div class="card a"><h3>يوم ذي قار</h3><p>انتصرت فيه بكر على الفرس، فأثبت العرب أنهم يواجهون الإمبراطوريات.</p></div>
+</div>
+</section>
+
+<section class="slide">
+<div class="chip a">الباب الثالث: البيئة الجاهلية</div>
+<h2 class="a">الأوضاع السياسية</h2>
+<div class="grid">
+<div class="card a"><h3>القبيلة</h3><p>يرأسها شيخ يُختار بالسن والحكمة والشجاعة والكرم، ويحكم بالمشورة لا بالأمر المطلق.</p></div>
+<div class="card a"><h3>العصبية</h3><div class="verse">انصر أخاك ظالماً أو مظلوماً</div><p>أساس الولاء وسبب الحروب في آن.</p></div>
+<div class="card a"><h3>غياب الدولة</h3><p>لا دولة مركزية في الوسط، والأطراف تحت نفوذ الفرس والروم عبر المناذرة والغساسنة.</p></div>
+<div class="card a"><h3>الأشهر الحرم</h3><p>أربعة أشهر يتوقف فيها القتال طلباً للأمن والتجارة. ومنها <b>حلف الفضول</b> لنصرة المظلوم، وشهده النبي ﷺ قبل البعثة.</p></div>
+</div>
+</section>
+
+<section class="slide">
+<div class="chip a">الباب الثالث: البيئة الجاهلية</div>
+<h2 class="a">قيمٌ خالدة</h2>
+<div class="grid">
+<div class="card a"><div class="big">الكرم</div><p>حاتم الطائي مثلٌ فيه، وبقيت نار الضيافة رمزاً.</p></div>
+<div class="card a"><div class="big">الشجاعة</div><p>عنترة الفارس الذي صنع مجده بنفسه.</p></div>
+<div class="card a"><div class="big">الوفاء</div><p>«أوفى من السموأل»: رفض تسليم أمانة امرئ القيس رغم التهديد.</p></div>
+<div class="card a"><div class="big">الجوار</div><p>يحمي العربي جاره ولو كلّفه ذلك حرباً.</p></div>
+<div class="card a"><div class="big">الفصاحة</div><p>أمةٌ جعلت من الكلمة شرفاً ومن القصيدة وثيقة.</p></div>
+</div>
+</section>
+
+<section class="slide">
+<div class="chip a">ربط وتحليل</div>
+<h2 class="a">الشعر الجاهلي والقرآن الكريم</h2>
+<div class="grid">
+<div class="card a"><h3>تحدّي الفصاحة</h3><p>نزل القرآن في قومٍ بلغوا الغاية في البيان، فجاء التحدي فيما برعوا فيه. وهذا دليل أن فصاحتهم لم تكن جهلاً.</p></div>
+<div class="card a"><h3>سورة قريش</h3><div class="verse">لِإِيلَافِ قُرَيْشٍ ۝ إِيلَافِهِمْ رِحْلَةَ الشِّتَاءِ وَالصَّيْفِ</div><p>إشارة إلى رحلتي التجارة اللتين رأيناهما في الجغرافيا.</p></div>
+<div class="card a"><h3>الشعر مرجع للتفسير</h3><p>يُروى عن ابن عباس الرجوع إلى الشعر لفهم غريب القرآن، لأنه ديوان العرب.</p></div>
+<div class="card a"><h3>المخضرمون</h3><p>شعراء أدركوا العهدين، كلبيد بن ربيعة وحسان بن ثابت شاعر النبي ﷺ.</p></div>
+<div class="card a"><h3>ماذا هذّب الإسلام؟</h3><p>أبقى الكرم والشجاعة والوفاء، ونهى عن العصبية والثأر ووأد البنات وسفك الدماء.</p></div>
+</div>
+</section>
+
+<section class="slide hero">
+<div class="chip a">الخاتمة</div>
+<svg class="orn a"><use href="#o"/></svg>
+<p class="a" style="max-width:46rem">كان العصر الجاهلي مرحلة تأسيس لا فراغ: صقلت الصحراء اللغة، وبلغ الشعر ذروته، واجتمعت القيم الكبرى من كرم وشجاعة ووفاء. لكن الحروب والعصبية أنهكت أهله، فكانوا في حاجة إلى رسالة توحّدهم، فجاء الإسلام فجمع خيرهم وهذّب شرّهم.</p>
+<h1 class="a" style="font-size:clamp(2.4rem,8vw,5.5rem)">شكراً لحسن استماعكم</h1>
+<p class="a" style="color:var(--mut)">إعداد: حاجي عبد القادر اسلام · ناجوي عمران · كبير يحي اسلام · طاهري يوسف</p>
+<svg class="orn a"><use href="#o"/></svg>
+</section>
+
+</div>
+
+<div class="pm" id="pm"><b id="tm">00:00</b><button id="tr" aria-label="تصفير">↺</button><button id="fz">رحلة سريعة</button></div>
+<div class="bar">
+<button id="next" aria-label="التالي">→</button>
+<div class="prog" id="prog"><i id="pg"></i></div>
+<span id="cnt"></span>
+<button id="prev" aria-label="السابق">←</button>
+<button id="th" aria-label="الوضع">◐</button>
+<button id="pb" aria-label="وضع المقدّم">⏱</button>
+<button id="fs" aria-label="شاشة كاملة">⛶</button>
+</div>
+
+<script>
+const $$=(s,r=document)=>[...r.querySelectorAll(s)],S=$$('.slide');let cur=0,tt=[];
+S.forEach((s,i)=>{s.dataset.k=(i+1).toLocaleString('ar-EG');$$('.a',s).forEach((e,j)=>e.style.setProperty('--i',j))});
+$$('.split').forEach(h=>{h.innerHTML=h.textContent.split(' ').map((w,i)=>`<span style="--d:${i}">${w}</span>`).join(' ')});
+$$('.flip').forEach(f=>f.onclick=()=>f.classList.toggle('on'));
+const M=[
+["امرؤ القيس","قفا نبكِ من ذكرى حبيبٍ ومنزلِ\nبسِقطِ اللِّوى بين الدَّخولِ فحَومَلِ","الملك الضِّلّيل من كندة، رائد الشعر الجاهلي. وقف على الأطلال وبكى، فصار مطلعه سنّة يقتدي بها الشعراء."],
+["طرفة بن العبد","لخولةَ أطلالٌ ببُرقةِ ثَهمَدِ\nتلوحُ كباقي الوشمِ في ظاهرِ اليدِ","شاعر شاب قُتل في ريعان شبابه، اشتهر بوصف الناقة وبتأملاته في الموت والحياة."],
+["زهير بن أبي سلمى","أمِن أمِّ أوفى دِمنةٌ لم تَكَلَّمِ\nبحَومانةِ الدَّرّاجِ فالمتَثَلَّمِ","شاعر الحكمة والسلام، عُرفت قصيدته بالدعوة إلى الصلح وإنهاء حرب داحس والغبراء."],
+["لبيد بن ربيعة","عَفَتِ الدِّيارُ مَحَلُّها فمُقامُها\nبمِنًى تأبَّدَ غَولُها فرِجامُها","عاش طويلاً وأدرك الإسلام فأسلم، وتصف معلقته الديار الدارسة والطبيعة بدقة."],
+["عمرو بن كلثوم","ألا هُبّي بصَحنِكِ فاصبَحينا\nولا تُبقي خُمورَ الأندَرينا","من تغلب، معلقته قصيدة فخر بقومه، وتروي الأخبار أنه قتل الملك عمرو بن هند."],
+["عنترة بن شداد","هل غادرَ الشعراءُ من مُتَردَّمِ\nأم هل عرفتَ الدارَ بعد توهُّمِ","الفارس العاشق، يفتتح معلقته بسؤال: هل ترك الشعراء قبلي شيئاً أقوله؟"],
+["الحارث بن حلزة","آذَنَتنا ببَينِها أسماءُ\nرُبَّ ثاوٍ يُمَلُّ منه الثواءُ","من بكر، دافع بقصيدته عن قومه أمام الملك عمرو بن هند في خصومتهم مع تغلب."]];
+const tb=document.getElementById('tabs'),mp=document.getElementById('mp');
+function showM(i){$$('button',tb).forEach((b,j)=>b.classList.toggle('on',i===j));const m=M[i];mp.style.animation='none';mp.offsetWidth;mp.style.animation='';mp.innerHTML=`<h3>${m[0]}</h3><div class="verse">${m[1]}</div><p>${m[2]}</p>`}
+M.forEach((m,i)=>{const b=document.createElement('button');b.textContent=m[0];b.onclick=()=>showM(i);tb.appendChild(b)});showM(0);
+function count(s){$$('[data-n]',s).forEach(el=>{const t=+el.dataset.n,t0=performance.now();(function f(n){const p=Math.min((n-t0)/1500,1);el.textContent=Math.round(t*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)})(t0)})}
+function tw(s){tt.forEach(clearInterval);tt=[];$$('.tw',s).forEach(e=>{const f=e.dataset.f||(e.dataset.f=e.textContent);e.textContent='';let i=-25;tt.push(setInterval(()=>{e.textContent=f.slice(0,Math.max(0,++i))},35))})}
+function go(n){n=Math.max(0,Math.min(S.length-1,n));cur=n;S.forEach((s,i)=>s.classList.toggle('active',i===n));S[n].scrollTop=0;
+$$('.flip.on').forEach(f=>f.classList.remove('on'));
+pg.style.width=((n+1)/S.length*100)+'%';cnt.textContent=(n+1)+' / '+S.length;count(S[n]);tw(S[n]);
+try{history.replaceState(null,'','#s'+(n+1))}catch(e){}}
+next.onclick=()=>nav(1);prev.onclick=()=>nav(-1);fs.onclick=tfs;
+prog.onclick=e=>{const r=prog.getBoundingClientRect();go(Math.floor((r.right-e.clientX)/r.width*S.length))};
+th.onclick=()=>{const d=document.documentElement,dk=getComputedStyle(d).getPropertyValue('--bg').trim()==='#0e0a14';d.dataset.theme=dk?'light':'dark'};
+function tfs(){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}}
+addEventListener('keydown',e=>{
+if(['ArrowLeft','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();nav(1)}
+else if(['ArrowRight','PageUp','Backspace'].includes(e.key)){e.preventDefault();nav(-1)}
+else if(e.key==='Home')go(0);else if(e.key==='End')go(S.length-1);
+else if(e.key==='f'||e.key==='F')tfs();else if(e.key==='p'||e.key==='P')pm.classList.toggle('on');else if(e.key==='g'||e.key==='G')fz.click()});
+let x0=null;
+addEventListener('touchstart',e=>x0=e.touches[0].clientX,{passive:true});
+addEventListener('touchend',e=>{if(x0===null)return;const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>70)nav(d<0?1:-1);x0=null});
+const m=/^#s(\d+)$/.exec(location.hash);go(m?+m[1]-1:0);
+const Q=[["لمن معلقة «هل غادر الشعراء من متردم»؟",["امرئ القيس","عنترة بن شداد","زهير بن أبي سلمى"],1],["أين كان يقام سوق عكاظ؟",["قرب الطائف","في اليمن","في الحيرة"],0],["بين من كانت حرب البسوس؟",["عبس وذبيان","بكر وتغلب","قريش وكنانة"],1],["لمن كان المناذرة تابعين؟",["الروم","الحبشة","الفرس"],2],["من ضُرب به المثل في الكرم؟",["حاتم الطائي","طرفة بن العبد","الشنفرى"],0]];let qi=0,qs=0;
+function qr(){const q=Q[qi],bx=document.getElementById('qz');if(!q){bx.innerHTML=`<div class="big">${qs} / ${Q.length}</div><p>${qs>=4?'ممتاز! أنت جاهز للمناقشة.':'راجع الشرائح وأعد المحاولة.'}</p><button class="qb" id="qa">إعادة الاختبار</button>`;document.getElementById('qa').onclick=()=>{qi=qs=0;qr()};return}
+bx.innerHTML=`<h3>سؤال ${qi+1} من ${Q.length}</h3><p>${q[0]}</p>`+q[1].map((o,i)=>`<button class="qb" data-i="${i}">${o}</button>`).join('');
+$$('.qb',bx).forEach(b=>b.onclick=()=>{const ok=+b.dataset.i===q[2];if(ok)qs++;$$('.qb',bx).forEach(x=>{x.disabled=true;if(+x.dataset.i===q[2])x.classList.add('ok')});if(!ok)b.classList.add('no');setTimeout(()=>{qi++;qr()},1300)})}
+const KEY=[0,1,2,6,8,9,12,13,16];let fast=false,T0=Date.now();
+function nav(d){if(!fast)return go(cur+d);const k=d>0?KEY.find(i=>i>cur):[...KEY].reverse().find(i=>i<cur);if(k!==undefined)go(k)}
+setInterval(()=>{const s=Math.floor((Date.now()-T0)/1000);tm.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},1000);
+tr.onclick=()=>{T0=Date.now()};pb.onclick=()=>pm.classList.toggle('on');
+fz.onclick=()=>{fast=!fast;fz.classList.toggle('on',fast);fz.textContent=fast?'رحلة سريعة: تعمل':'رحلة سريعة'};
+const PIN=[["مكة","موطن قريش وفيها الكعبة، ومنها خرجت رحلتا الشتاء والصيف. وحولها أسواق العرب: ذو المجاز ومجنّة، وعكاظ قرب الطائف."],["يثرب","واحة زراعية سكنها الأوس والخزرج ومعهم يهود، وكثرت بينهم الحروب. وستصير المدينة المنورة بعد الهجرة."],["اليمن","أرض سبأ وحمير ومعين، وبها سدّ مأرب. اشتهرت بالزراعة وتجارة اللبان والبخور التي تسير قوافلها شمالاً."],["الغساسنة","أمراء عرب في الشام تابعون للروم، وكانت بلاطاتهم مقصداً للشعراء مثل النابغة وحسان بن ثابت طلباً للعطاء."],["الحيرة","عاصمة المناذرة تحت نفوذ الفرس. حكمها النعمان بن المنذر، وقصده النابغة، وفيه قُتل عبيد بن الأبرص في يوم بؤسه."],["نجد وكندة","أرض المراعي وموطن عبس وذبيان، ومنها عنترة. وفي كندة نشأ امرؤ القيس أمير شعراء الجاهلية."]];
+$$('.pin').forEach(p=>p.onclick=()=>{$$('.pin').forEach(x=>x.classList.remove('sel'));p.classList.add('sel');const d=PIN[+p.dataset.i];pinfo.innerHTML='<b>'+d[0]+':</b> '+d[1]});
+/* sky */
+const cv=document.getElementById('sky'),cx=cv.getContext('2d');let W,H,st=[],dp=[],sh=null,fr=0,col='#f0c35c';
+function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight;st=Array.from({length:Math.round(W*H/9000)},()=>({x:Math.random()*W,y:Math.random()*H*.85,r:Math.random()*1.6+.3,p:Math.random()*6}));dp=Array.from({length:45},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2+.8,v:Math.random()*.45+.15,a:Math.random()*6}))}
+addEventListener('resize',rs);rs();
+(function L(){fr++;if(fr%30===1)col=getComputedStyle(document.documentElement).getPropertyValue('--gold').trim()||col;
+cx.clearRect(0,0,W,H);cx.fillStyle=col;
+st.forEach(s=>{cx.globalAlpha=.3+.1*(s.p%4);cx.beginPath();cx.arc(s.x,s.y,s.r,0,6.3);cx.fill()});
+cx.globalAlpha=.2;dp.forEach(d=>{d.x-=d.v;d.y+=Math.sin(fr/90+d.a)*.25;if(d.x<-6){d.x=W+6;d.y=Math.random()*H}cx.beginPath();cx.arc(d.x,d.y,d.r,0,6.3);cx.fill()});if(!sh&&Math.random()<.0007)sh={x:Math.random()*W,y:Math.random()*H*.4,l:0};
+if(sh){cx.globalAlpha=1-sh.l/60;cx.strokeStyle=col;cx.lineWidth=2;cx.beginPath();cx.moveTo(sh.x,sh.y);cx.lineTo(sh.x+60,sh.y+30);cx.stroke();sh.x-=7;sh.y+=3.5;if(++sh.l>60)sh=null}
+requestAnimationFrame(L)})();
+</script>
+</body>
+</html>
